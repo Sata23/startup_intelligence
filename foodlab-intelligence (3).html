@@ -1,0 +1,1195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FoodLab Intelligence — Bangalore AI-First Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--teal:#1D9E75;--teal-dk:#0F6E56;--teal-lt:#E1F5EE;--amber:#BA7517;--amber-lt:#FAEEDA;--coral:#993C1D;--coral-lt:#FAECE7;--blue:#185FA5;--blue-lt:#E6F1FB;--green:#3B6D11;--green-lt:#EAF3DE;--purple:#534AB7;--purple-lt:#EEEDFE;--bg:#F7F6F2;--surf:#FFFFFF;--surf2:#F2F1ED;--bdr:rgba(0,0,0,.09);--bdr2:rgba(0,0,0,.17);--tx:#1A1A18;--tx2:#5A5A54;--tx3:#9A9A94;--r:10px;--rs:6px;--fn:'DM Sans',sans-serif;--shadow:0 2px 8px rgba(0,0,0,.07);--shadow-lg:0 4px 20px rgba(0,0,0,.10)}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--fn);background:var(--bg);color:var(--tx);font-size:14px;line-height:1.6;min-height:100vh}
+.topbar{background:var(--surf);border-bottom:1px solid var(--bdr);padding:0 24px;position:sticky;top:0;z-index:200;box-shadow:var(--shadow)}
+.topbar-inner{display:flex;align-items:center;gap:12px;padding:12px 0 0;flex-wrap:wrap}
+.logo{font-size:18px;font-weight:600;color:var(--teal);white-space:nowrap}
+.logo span{color:var(--tx3);font-weight:300;font-size:12px;margin-left:8px}
+.badge-live{font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--green-lt);color:var(--green);letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.heal-dot{width:8px;height:8px;border-radius:50%;background:var(--green);margin-left:auto;position:relative;cursor:default;flex-shrink:0}
+.heal-dot::after{content:'Self-Heal Active';position:absolute;right:12px;top:-2px;white-space:nowrap;font-size:10px;color:var(--green);font-family:var(--fn)}
+.heal-dot.warn{background:var(--amber)}.heal-dot.warn::after{content:'Healing...';color:var(--amber)}
+.tabs{display:flex;overflow-x:auto;scrollbar-width:none;margin-top:2px;border-top:1px solid var(--bdr)}
+.tabs::-webkit-scrollbar{display:none}
+.tb{padding:9px 13px;font-size:12px;font-family:var(--fn);background:none;border:none;border-bottom:2.5px solid transparent;color:var(--tx2);cursor:pointer;white-space:nowrap;transition:all .15s;flex-shrink:0}
+.tb:hover{color:var(--tx)}.tb.active{color:var(--teal);border-bottom-color:var(--teal);font-weight:500}
+.content{padding:20px 20px 60px;max-width:1140px;margin:0 auto;width:100%}
+.sec{display:none}.sec.active{display:block}
+h2{font-size:19px;font-weight:600;letter-spacing:-.3px}
+h3{font-size:14px;font-weight:500}
+.sub{font-size:12px;color:var(--tx2);margin-top:3px;margin-bottom:20px}
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:16px 18px;box-shadow:var(--shadow);transition:box-shadow .2s}
+.card:hover{box-shadow:var(--shadow-lg)}
+.ct{font-size:13px;font-weight:500;margin-bottom:12px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.ga{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.g-crm{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.kpi{background:var(--surf);border:1px solid var(--bdr);border-radius:var(--r);padding:12px 16px;box-shadow:var(--shadow);position:relative;overflow:hidden;transition:transform .15s,box-shadow .15s;cursor:default}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--kpi-accent,var(--teal))}
+.kl{font-size:10px;color:var(--tx3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kv{font-size:22px;font-weight:600;letter-spacing:-.5px;margin-bottom:2px}
+.ks{font-size:10px;color:var(--tx3)}
+.bdg{display:inline-block;font-size:10px;font-weight:500;padding:2px 7px;border-radius:20px;white-space:nowrap}
+.bt{background:var(--teal-lt);color:var(--teal-dk)}.bg{background:var(--green-lt);color:var(--green)}
+.ba{background:var(--amber-lt);color:var(--amber)}.bc{background:var(--coral-lt);color:var(--coral)}
+.bb{background:var(--blue-lt);color:var(--blue)}.bp{background:var(--purple-lt);color:var(--purple)}
+.bz{background:var(--surf2);color:var(--tx2)}
+[data-tip]{position:relative;cursor:default}
+[data-tip]:hover::after{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:rgba(26,26,24,.93);color:#fff;font-size:11px;padding:5px 9px;border-radius:var(--rs);white-space:nowrap;z-index:9999;font-family:var(--fn);font-weight:400;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.2);max-width:260px;white-space:normal;text-align:center}
+[data-tip]:hover::before{content:'';position:absolute;bottom:calc(100% + 1px);left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:rgba(26,26,24,.93);z-index:9999;pointer-events:none}
+.pw{background:var(--surf2);border-radius:4px;height:6px;overflow:hidden}
+.pb{height:100%;border-radius:4px;transition:width .6s ease}
+.aibox{background:var(--teal-lt);border-left:3px solid var(--teal);border-radius:var(--rs);padding:9px 12px;margin-bottom:8px}
+.aibox-t{font-size:10px;font-weight:600;color:var(--teal-dk);margin-bottom:2px;text-transform:uppercase;letter-spacing:.4px}
+.aibox p{font-size:11px;color:var(--tx2)}
+.tbl-wrap,.scroll-x{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:480px}
+th{text-align:left;padding:7px 10px;font-size:10px;font-weight:500;color:var(--tx3);text-transform:uppercase;letter-spacing:.3px;border-bottom:1px solid var(--bdr);white-space:nowrap}
+td{padding:8px 10px;border-bottom:1px solid var(--bdr);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--surf2)}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 14px;font-size:12px;font-family:var(--fn);font-weight:500;border-radius:var(--rs);border:none;cursor:pointer;transition:all .15s;text-decoration:none;white-space:nowrap}
+.btn-p{background:var(--teal);color:#fff}.btn-p:hover{background:var(--teal-dk)}
+.btn-s{background:var(--surf2);color:var(--tx2);border:1px solid var(--bdr)}.btn-s:hover{color:var(--tx);background:var(--bdr)}
+.btn-b{background:var(--blue);color:#fff}.btn-b:hover{opacity:.85}
+.btn-v{background:transparent;color:var(--purple);border:1px solid var(--purple)}.btn-v:hover{background:var(--purple-lt)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.bsm{padding:4px 10px;font-size:11px}
+input,select,textarea{font-family:var(--fn);font-size:12px;color:var(--tx);background:var(--surf2);border:1px solid var(--bdr);border-radius:var(--rs);padding:7px 10px;width:100%;transition:border-color .15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);background:var(--surf)}
+label{font-size:11px;font-weight:500;color:var(--tx2);display:block;margin-bottom:3px}
+.chart-wrap{position:relative;width:100%}.chart-wrap canvas{max-width:100%}
+.ig{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:14px}
+.ip{padding:8px 10px;border-radius:var(--rs);cursor:pointer;border:1.5px solid var(--bdr);background:var(--surf2);transition:all .15s;user-select:none}
+.ip:hover{border-color:var(--teal)}.ip.sel{border-color:var(--teal);background:var(--teal-lt)}
+.ip-n{font-size:11px;font-weight:500}.ip-s{font-size:10px;color:var(--tx3);margin-top:1px}
+.sop-t{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0;min-width:0}
+.sop-t th{background:var(--teal);color:#fff;padding:5px 8px;font-weight:500;font-size:10px}
+.sop-t td{padding:4px 8px;border-bottom:1px solid rgba(29,158,117,.13)}
+.sop-t tr:nth-child(even) td{background:rgba(29,158,117,.04)}
+.sp{display:flex;gap:5px;margin-bottom:14px}
+.sd{height:4px;border-radius:2px;flex:1;background:var(--surf2);transition:background .3s}.sd.done{background:var(--teal)}
+.so{display:block;width:100%;text-align:left;margin-bottom:7px;padding:9px 12px;border-radius:var(--rs);cursor:pointer;border:1px solid var(--bdr);background:var(--surf2);font-size:12px;font-family:var(--fn);transition:all .15s}
+.so:hover{border-color:var(--teal);background:var(--teal-lt)}
+.cc{border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf);margin-bottom:10px;overflow:hidden;cursor:pointer;transition:all .15s;box-shadow:var(--shadow)}
+.cc:hover,.cc.open{border-color:var(--teal)}
+.ch{padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+.cb{padding:0 16px;border-top:1px solid var(--bdr);display:none}
+.cc.open .cb{display:block;padding-top:12px;padding-bottom:14px}
+.cg{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:11px;margin-bottom:10px}
+.cl{color:var(--tx3)}.cv{color:var(--tx);font-weight:500}
+.cv a{color:var(--blue);text-decoration:none}.cv a:hover{text-decoration:underline}
+.pe{border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf);padding:10px 14px;margin-bottom:8px;box-shadow:var(--shadow)}
+.pe.crit{border-left:3px solid var(--coral)}
+.vc{border:1px solid var(--bdr);border-radius:var(--r);background:var(--surf);margin-bottom:8px;overflow:hidden;box-shadow:var(--shadow)}
+.vc.crit{border-left:3px solid var(--coral)}
+.vh{padding:10px 14px;cursor:pointer;display:flex;justify-content:space-between;align-items:flex-start}
+.vb{display:none;padding:0 14px 12px;border-top:1px solid var(--bdr)}
+.vc.open .vb{display:block;padding-top:10px}
+.ph{border-radius:var(--rs);padding:9px 12px;margin-bottom:7px;border-left:3px solid var(--bdr2)}
+.ph-a{border-left-color:var(--teal);background:var(--teal-lt)}
+.ph-u{border-left-color:var(--amber);background:var(--amber-lt)}
+.ph-p{border-left-color:var(--bdr);background:var(--surf2)}
+.ar{background:var(--teal-lt);border:1px solid var(--teal);border-radius:var(--r);padding:14px 16px;margin-top:12px}
+.ar-t{font-size:16px;font-weight:600;color:var(--teal-dk);margin-bottom:2px}
+.ar-tg{font-size:12px;color:var(--teal);font-style:italic;margin-bottom:10px}
+.ae{background:var(--coral-lt);border:1px solid var(--coral);border-radius:var(--rs);padding:9px 12px;font-size:12px;color:var(--coral);margin-top:10px}
+.al{text-align:center;padding:20px;color:var(--teal);font-size:12px}
+.asp{display:inline-block;width:18px;height:18px;border:2px solid var(--teal-lt);border-top-color:var(--teal);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.crm-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}
+.crm-tab{padding:6px 14px;font-size:12px;border-radius:20px;border:1px solid var(--bdr);background:var(--surf2);cursor:pointer;font-family:var(--fn);transition:all .15s}
+.crm-tab.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+.crm-stat{display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:var(--rs);background:var(--surf2);margin-bottom:7px;cursor:pointer;transition:background .15s;border:1px solid transparent}
+.crm-stat:hover{background:var(--teal-lt);border-color:var(--teal)}
+.crm-form{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.crm-form .full{grid-column:1/-1}
+.gs-config{background:var(--surf2);border-radius:var(--rs);padding:12px 14px;border-left:3px solid var(--blue);margin-bottom:16px}
+.gs-config-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.fx{display:flex}.fxc{display:flex;flex-direction:column}.ic{align-items:center}.jb{justify-content:space-between}
+.g8{gap:8px}.g12{gap:12px}.mb8{margin-bottom:8px}.mb12{margin-bottom:12px}.mb16{margin-bottom:16px}.mb20{margin-bottom:20px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}.mt16{margin-top:16px}
+.tsm{font-size:12px}.txs{font-size:11px}.txxs{font-size:10px}
+.tm{color:var(--tx2)}.tt{color:var(--teal)}.tg{color:var(--green)}.ta{color:var(--amber)}.tc{color:var(--coral)}.tbl{color:var(--blue)}
+.f5{font-weight:500}.f6{font-weight:600}.wf{width:100%}.wrap{flex-wrap:wrap}
+.divider{border:none;border-top:1px solid var(--bdr);margin:10px 0}
+#healToast{position:fixed;bottom:20px;right:20px;background:var(--tx);color:#fff;padding:10px 16px;border-radius:var(--r);font-size:12px;font-family:var(--fn);z-index:9999;display:none;box-shadow:var(--shadow-lg);max-width:300px;border-left:3px solid var(--teal)}
+#healToast.show{display:block;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(max-width:900px){.g2{grid-template-columns:1fr}.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}.g-crm{grid-template-columns:1fr}.content{padding:14px 14px 50px}.topbar{padding:0 14px}.crm-form{grid-template-columns:1fr}.gs-config-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.g3{grid-template-columns:1fr}.g4{grid-template-columns:1fr 1fr}.ga{grid-template-columns:1fr 1fr}.ig{grid-template-columns:1fr}.logo span{display:none}h2{font-size:16px}.kv{font-size:18px}.tb{padding:8px 10px;font-size:11px}.content{padding:12px 10px 50px}}
+@media(max-width:380px){.g4,.ga{grid-template-columns:1fr}.kpi{padding:10px 12px}}
+</style>
+</head>
+<body>
+<div style="display:flex;flex-direction:column;min-height:100vh">
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="logo">⬡ FoodLab Intelligence<span>Bangalore · AI-First Platform</span></div>
+    <span class="badge-live">Y1 · Live</span>
+    <div class="heal-dot" id="healDot" data-tip="Self-healing bot monitoring all sections"></div>
+  </div>
+  <div class="tabs">
+    <button class="tb active" onclick="sw('dashboard')">⬡ Command Center</button>
+    <button class="tb" onclick="sw('charts')">📊 Analytics</button>
+    <button class="tb" onclick="sw('crm')">🗂 CRM</button>
+    <button class="tb" onclick="sw('finance')">₹ Finance</button>
+    <button class="tb" onclick="sw('commerce')">⊞ Commerce</button>
+    <button class="tb" onclick="sw('supply')">⇄ Supply Chain</button>
+    <button class="tb" onclick="sw('recipe')">⚗ Recipe Lab</button>
+    <button class="tb" onclick="sw('packaging')">◫ Packaging</button>
+    <button class="tb" onclick="sw('operations')">⚙ Ops</button>
+    <button class="tb" onclick="sw('contacts')">✆ Contacts</button>
+    <button class="tb" onclick="sw('vendors')">⊕ Vendors</button>
+  </div>
+</div>
+<div class="content">
+<!-- DASHBOARD -->
+<div id="s-dashboard" class="sec active">
+  <h2>Command Center</h2><p class="sub">Real-time intelligence overview — Bangalore Food Lab</p>
+  <div class="ga mb20">
+    <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="Y1 target: ₹12–18L/month. Currently on track."><div class="kl">Monthly Revenue</div><div class="kv tt">₹14.2L</div><div class="ks">+8% vs last month ↑</div></div>
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="Target: 55–65%. Currently 62% — within range."><div class="kl">Gross Margin</div><div class="kv tg">62%</div><div class="ks">Target: 60–65% ✓</div></div>
+    <div class="kpi" style="--kpi-accent:var(--blue)" data-tip="Y1 target: 2500–4500 orders/month. At 3240 — healthy."><div class="kl">Monthly Orders</div><div class="kv tbl">3,240</div><div class="ks">AOV ₹438</div></div>
+    <div class="kpi" style="--kpi-accent:var(--amber)" data-tip="Based on ₹28.5L monthly burn rate. Raise before Month 6."><div class="kl">Cash Runway</div><div class="kv ta">8.4 mo</div><div class="ks">₹28.5L burn/month</div></div>
+    <div class="kpi" style="--kpi-accent:var(--purple)" data-tip="Y2 target: 20–35 SKUs. 18 live now — 2 to launch next month."><div class="kl">Active SKUs</div><div class="kv" style="color:var(--purple)">18</div><div class="ks">Target: 20–35 by Y2</div></div>
+    <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="Composite vendor score: quality + delivery + price + lead-time."><div class="kl">Vendor Score</div><div class="kv tt">87/100</div><div class="ks">5 active vendors</div></div>
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="AI demand forecasting holding waste below 3% target."><div class="kl">Waste Rate</div><div class="kv tg">2.8%</div><div class="ks">Target &lt;3% ✓</div></div>
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="Stock-out incidents tracked across all 18 SKUs."><div class="kl">Stock-Out Rate</div><div class="kv tg">1.2%</div><div class="ks">Target &lt;2% ✓</div></div>
+  </div>
+  <div class="g2 mb20">
+    <div class="card"><div class="ct">Revenue by Channel</div><div id="chBars"></div></div>
+    <div class="card"><div class="ct">Top SKUs by Margin</div><div id="skuBars"></div></div>
+  </div>
+  <div class="g2">
+    <div>
+      <h3 class="mb12">AI Recommendations</h3>
+      <div class="aibox"><div class="aibox-t">⚡ Launch Korean-Millet Mix</div><p>Demand score 94/100. Trending on Swiggy+Zomato. Margin 81%. Current inventory supports 400 units immediately.</p></div>
+      <div class="aibox"><div class="aibox-t">⚡ Reorder Curry Leaves Powder</div><p>Only 8kg stock — stock-out in 6 days. Trigger Kolar nearshore order now (vendor score: 88).</p></div>
+      <div class="aibox"><div class="aibox-t">⚡ Increase Zepto Allocation</div><p>Zepto +34% MoM. Reallocating 15% of Flipkart inventory adds ~₹42k/month revenue.</p></div>
+    </div>
+    <div>
+      <h3 class="mb12">Execution Roadmap</h3>
+      <div class="ph ph-a"><div class="fx jb ic mb8"><span class="f5 tsm">Y1 — Now</span><span class="bdg bt" data-tip="18 SKUs live across Amazon, Zepto, D2C">Active</span></div><div class="txs tm">• D2C + Amazon + Zepto live</div><div class="txs tm">• 18 SKUs launched · Bommasandra setup</div></div>
+      <div class="ph ph-u"><div class="fx jb ic mb8"><span class="f5 tsm">6–12 Months</span><span class="bdg ba">Upcoming</span></div><div class="txs tm">• Flipkart + Instamart scaling · 20–25 SKUs</div><div class="txs tm">• IndiaMART B2B distributor launch</div></div>
+      <div class="ph ph-p"><div class="fx jb ic mb8"><span class="f5 tsm">Year 2</span><span class="bdg bz">Planned</span></div><div class="txs tm">• ₹2–4Cr annual revenue · Cloud kitchen pilot</div><div class="txs tm">• 100+ POS locations across Bangalore</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ANALYTICS -->
+<div id="s-charts" class="sec">
+  <h2>Analytics Dashboard</h2><p class="sub">Interactive charts — hover any data point for detailed tooltips</p>
+  <div class="g2 mb20">
+    <div class="card"><div class="ct" data-tip="Revenue trend since lab launch in September">Revenue Trend (₹L)</div><div class="chart-wrap" style="height:220px"><canvas id="cRevenue"></canvas></div></div>
+    <div class="card"><div class="ct" data-tip="Current month revenue split across all sales channels">Channel Mix</div><div class="chart-wrap" style="height:220px"><canvas id="cChannels"></canvas></div></div>
+  </div>
+  <div class="g3 mb20">
+    <div class="card"><div class="ct" data-tip="Gross margin vs net margin trajectory over 8 months">Margin Trend (%)</div><div class="chart-wrap" style="height:200px"><canvas id="cMargins"></canvas></div></div>
+    <div class="card"><div class="ct" data-tip="Gross margin comparison across top 8 SKUs">SKU Margin Comparison</div><div class="chart-wrap" style="height:200px"><canvas id="cSkuMargin"></canvas></div></div>
+    <div class="card"><div class="ct" data-tip="Order volume this month broken down by marketplace">Orders by Platform</div><div class="chart-wrap" style="height:200px"><canvas id="cOrders"></canvas></div></div>
+  </div>
+  <div class="g2">
+    <div class="card"><div class="ct" data-tip="Marketing budget allocation vs actual spend per channel">Marketing Budget vs Spend (₹k)</div><div class="chart-wrap" style="height:200px"><canvas id="cBudget"></canvas></div></div>
+    <div class="card"><div class="ct" data-tip="Operational KPIs plotted against targets — outer ring is target">Operations Radar</div><div class="chart-wrap" style="height:200px"><canvas id="cRadar"></canvas></div></div>
+  </div>
+</div>
+
+<!-- CRM -->
+<div id="s-crm" class="sec">
+  <h2>CRM — Customer &amp; Lead Management</h2><p class="sub">Connected to Google Sheets · real-time sync · multi-tab view</p>
+  <!-- Google OAuth + Sheets Integration -->
+  <div class="gs-config" id="gsConfig">
+    <div class="fx jb ic" style="flex-wrap:wrap;gap:8px">
+      <div>
+        <div class="f5 tsm">Google Sheets — QSR Economics</div>
+        <div class="txs tm mt8" style="margin-top:3px">Sheet ID: <code style="font-family:monospace;font-size:10px;color:var(--teal)">12ryf9S5YJHLUwgv-mMyGY7zzy0M6DF5bUX48THvj1tE</code></div>
+      </div>
+      <span id="gsStatus" class="bdg bz" data-tip="Sign in with Google to sync live CRM data with read+write access">Not connected</span>
+    </div>
+    <div class="fx g8 mt12" style="margin-top:12px;flex-wrap:wrap;align-items:center">
+      <!-- Google Sign-In button -->
+      <button id="gsSignInBtn" onclick="gsSignIn()" class="btn btn-p" style="background:#4285F4;gap:8px" data-tip="Sign in with your Google account to connect the QSR Economics sheet">
+        <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#fff" d="M44.5 20H24v8.5h11.8C34.7 33.9 30.1 37 24 37c-7.2 0-13-5.8-13-13s5.8-13 13-13c3.1 0 5.9 1.1 8.1 2.9l6.4-6.4C34.6 4.1 29.6 2 24 2 11.8 2 2 11.8 2 24s9.8 22 22 22c11 0 21-8 21-22 0-1.3-.2-2.7-.5-4z"/></svg>
+        Sign in with Google
+      </button>
+      <button id="gsSignOutBtn" onclick="gsSignOut()" class="btn btn-s bsm" style="display:none">Sign out</button>
+      <button class="btn btn-s bsm" onclick="gsSync()" id="gsSyncBtn" style="display:none" data-tip="Re-fetch all 4 tabs from your Google Sheet">↻ Sync Now</button>
+      <button class="btn btn-s bsm" onclick="gsLoadDemo()" data-tip="Load sample data to preview the CRM">Use Demo Data</button>
+      <a href="https://docs.google.com/spreadsheets/d/12ryf9S5YJHLUwgv-mMyGY7zzy0M6DF5bUX48THvj1tE/edit" target="_blank" class="btn btn-s bsm" data-tip="Open the QSR Economics sheet in Google Sheets">Open Sheet ↗</a>
+    </div>
+    <div id="gsUserInfo" style="display:none;margin-top:10px;padding:8px 12px;background:var(--green-lt);border-radius:var(--rs);border-left:3px solid var(--green)">
+      <div class="txs f5 tg" id="gsUserName"></div>
+      <div class="txs tm" id="gsUserEmail"></div>
+    </div>
+    <div id="gsError" style="display:none;margin-top:8px" class="ae"></div>
+    <div class="txs tm mt8" style="margin-top:8px">
+      Required sheet tabs: <strong>Leads</strong> · <strong>Orders</strong> · <strong>Vendors</strong> · <strong>Inventory</strong> — headers in row 1.
+      <a href="https://docs.google.com/spreadsheets/d/12ryf9S5YJHLUwgv-mMyGY7zzy0M6DF5bUX48THvj1tE/edit" target="_blank" style="color:var(--blue)">View sheet →</a>
+    </div>
+  </div>
+  <div class="crm-tabs" id="crmTabs">
+    <button class="crm-tab active" onclick="showCrmTab('leads')">Leads <span id="leadCnt" class="bdg ba" style="margin-left:4px">0</span></button>
+    <button class="crm-tab" onclick="showCrmTab('orders')">Orders <span id="orderCnt" class="bdg bt" style="margin-left:4px">0</span></button>
+    <button class="crm-tab" onclick="showCrmTab('vendors')">Vendors <span id="vendCrmCnt" class="bdg bg" style="margin-left:4px">0</span></button>
+    <button class="crm-tab" onclick="showCrmTab('inventory')">Inventory <span id="invCnt" class="bdg bb" style="margin-left:4px">0</span></button>
+    <button class="crm-tab" onclick="showCrmTab('add')">+ Add Record</button>
+  </div>
+  <div class="g-crm">
+    <div>
+      <div class="card mb12"><div class="ct">CRM Summary</div><div id="crmStats"></div></div>
+      <div class="card"><div class="ct" data-tip="Lead pipeline — from new contact to closed deal">Pipeline Funnel</div><div class="chart-wrap" style="height:180px"><canvas id="cCrmFunnel"></canvas></div></div>
+    </div>
+    <div>
+      <div id="crm-leads" class="crm-section">
+        <div class="fx jb ic mb12" style="flex-wrap:wrap;gap:8px">
+          <div class="f5">Leads</div>
+          <div class="fx g8 wrap"><input id="crmSearch" placeholder="Search leads..." style="width:150px" oninput="crmFilter()"><button class="btn btn-p bsm" onclick="gsSync()" data-tip="Refresh data from Google Sheets">↻ Sync</button></div>
+        </div>
+        <div class="scroll-x"><table><thead><tr><th>Name</th><th>Company</th><th>Channel</th><th>Status</th><th>Value</th><th>Last Contact</th></tr></thead><tbody id="crmLeadsBody"></tbody></table></div>
+      </div>
+      <div id="crm-orders" class="crm-section" style="display:none">
+        <div class="fx jb ic mb12"><div class="f5">Orders</div><button class="btn btn-p bsm" onclick="gsSync()">↻ Sync</button></div>
+        <div class="scroll-x"><table><thead><tr><th>Order ID</th><th>Customer</th><th>SKU</th><th>Platform</th><th>Value</th><th>Status</th><th>Date</th></tr></thead><tbody id="crmOrdersBody"></tbody></table></div>
+      </div>
+      <div id="crm-vendors" class="crm-section" style="display:none">
+        <div class="fx jb ic mb12"><div class="f5">Vendors</div><button class="btn btn-p bsm" onclick="gsSync()">↻ Sync</button></div>
+        <div class="scroll-x"><table><thead><tr><th>Vendor</th><th>Category</th><th>Contact</th><th>Rating</th><th>Last Order</th><th>Status</th></tr></thead><tbody id="crmVendorsBody"></tbody></table></div>
+      </div>
+      <div id="crm-inventory" class="crm-section" style="display:none">
+        <div class="fx jb ic mb12"><div class="f5">Inventory</div><button class="btn btn-p bsm" onclick="gsSync()">↻ Sync</button></div>
+        <div class="scroll-x"><table><thead><tr><th>Ingredient</th><th>Stock (kg)</th><th>Reorder At</th><th>Status</th><th>Supplier</th><th>Last Updated</th></tr></thead><tbody id="crmInventoryBody"></tbody></table></div>
+      </div>
+      <div id="crm-add" class="crm-section" style="display:none">
+        <div class="card"><div class="ct">Add New Record</div>
+          <div class="fx g8 mb12"><select id="addRecordType" style="width:auto" onchange="renderAddForm()"><option value="lead">Lead</option><option value="order">Order</option><option value="vendor">Vendor</option><option value="inventory">Inventory Item</option></select></div>
+          <div class="crm-form" id="addRecordForm"></div>
+          <div class="fx g8 mt12" style="margin-top:12px"><button class="btn btn-p" onclick="saveRecord()">Save Record</button><button class="btn btn-s" onclick="showCrmTab('leads')">Cancel</button></div>
+          <div id="addRecordMsg" style="margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FINANCE -->
+<div id="s-finance" class="sec">
+  <h2>Finance &amp; P&amp;L Intelligence</h2><p class="sub">AI-driven profitability monitoring and financial forecasting</p>
+  <div class="fx g8 mb16 wrap"><button class="btn btn-p bsm" onclick="sfv('pl')">P&amp;L Dashboard</button><button class="btn btn-s bsm" onclick="sfv('budget')">Budget Intelligence</button><button class="btn btn-s bsm" onclick="sfv('capex')">CAPEX Tracker</button></div>
+  <div id="fv-pl">
+    <div class="ga mb16">
+      <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="Total gross revenue before any deductions"><div class="kl">Revenue (Apr)</div><div class="kv tt">₹14.2L</div><div class="ks">+8% MoM</div></div>
+      <div class="kpi" style="--kpi-accent:var(--amber)" data-tip="Raw material cost 29.4% + packaging cost 9% = 38.4% total"><div class="kl">COGS</div><div class="kv ta">₹5.4L</div><div class="ks">38% of revenue</div></div>
+      <div class="kpi" style="--kpi-accent:var(--green)" data-tip="Revenue minus COGS. Target range: 55–65%."><div class="kl">Gross Profit</div><div class="kv tg">₹8.8L</div><div class="ks">Margin: 62%</div></div>
+      <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="After salaries, facility, marketing, logistics, AI tools"><div class="kl">Net Profit</div><div class="kv tt">₹1.5L</div><div class="ks">Net margin: 10.6%</div></div>
+    </div>
+    <div class="card mb16"><div class="ct">Monthly P&amp;L — Apr 2025</div><div class="scroll-x"><table><thead><tr><th>Line Item</th><th>Amount</th><th>% Revenue</th></tr></thead><tbody id="plT"></tbody></table></div></div>
+    <div class="aibox"><div class="aibox-t">⚡ AI Finance Alert</div><p>Marketing at 14.1% of revenue — above 10% target. Reallocate ₹40k from Instagram to Zepto in-app promotions (34% higher conversion efficiency this month).</p></div>
+  </div>
+  <div id="fv-budget" style="display:none"><div class="g2"><div class="card"><div class="ct">Marketing Budget Tracker</div><div id="mktgB"></div></div><div class="card"><div class="ct">90-Day Cash Forecast</div><div id="cashF"></div></div></div></div>
+  <div id="fv-capex" style="display:none"><div class="card"><div class="ct">CAPEX Summary — Startup Budget</div><div id="capexT"></div><div class="g3 mt16" style="margin-top:14px"><div class="kpi" style="--kpi-accent:var(--blue)"><div class="kl">Total Budgeted</div><div class="kv tbl">₹59.5L</div></div><div class="kpi" style="--kpi-accent:var(--amber)"><div class="kl">Total Spent</div><div class="kv ta">₹54.6L</div></div><div class="kpi" style="--kpi-accent:var(--green)"><div class="kl">Remaining</div><div class="kv tg">₹4.9L</div></div></div></div></div>
+</div>
+
+<!-- COMMERCE -->
+<div id="s-commerce" class="sec">
+  <h2>Commerce &amp; Sales Intelligence</h2><p class="sub">Omnichannel performance — D2C, marketplaces, quick-commerce</p>
+  <div class="ga mb20">
+    <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="+18% month-on-month growth. Y1 target: 2500–4500."><div class="kl">Total Orders</div><div class="kv tt">3,240</div><div class="ks">+18% MoM</div></div>
+    <div class="kpi" style="--kpi-accent:var(--amber)" data-tip="Average order value. Target ₹550–750 by Y2 via upselling and bundling."><div class="kl">AOV</div><div class="kv ta">₹438</div><div class="ks">Target ₹550–750</div></div>
+    <div class="kpi" style="--kpi-accent:var(--blue)" data-tip="Repeat purchase rate. Target 40%+ by Month 18."><div class="kl">Repeat Purchase</div><div class="kv tbl">34%</div><div class="ks">Target 40%+</div></div>
+    <div class="kpi" style="--kpi-accent:var(--purple)" data-tip="D2C website revenue share. Target 25% by Y2."><div class="kl">D2C Share</div><div class="kv" style="color:var(--purple)">10%</div><div class="ks">Target 25% by Y2</div></div>
+  </div>
+  <div class="card mb16"><div class="ct">Marketplace Performance</div><div class="scroll-x"><table><thead><tr><th>Platform</th><th>Revenue</th><th>Orders</th><th>Commission</th><th>Growth MoM</th><th>Strategy</th></tr></thead><tbody id="mpT"></tbody></table></div></div>
+  <div class="g2"><div class="card"><div class="ct">SKU Rankings</div><div id="skuR"></div></div><div><div class="card mb12"><div class="ct" data-tip="Percentage of target penetration achieved per area">Bangalore Penetration</div><div id="penB"></div></div><div class="aibox"><div class="aibox-t">⚡ Commerce Alert</div><p>Whitefield at 19% vs 45% target. Sampling event at RMZ Infinity + Prestige Tech Park: ₹28k budget, est. +8% penetration in 30 days.</p></div></div></div>
+</div>
+
+<!-- SUPPLY CHAIN -->
+<div id="s-supply" class="sec">
+  <h2>Supply Chain &amp; Logistics</h2><p class="sub">Vendor scoring, procurement optimization, inventory AI</p>
+  <div class="ga mb20">
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="Logistics as % of revenue. Target below 12%."><div class="kl">Logistics Cost</div><div class="kv tg">11.2%</div><div class="ks">Target &lt;12% ✓</div></div>
+    <div class="kpi" style="--kpi-accent:var(--teal)" data-tip="How many times inventory turns over per year. Target 10–14x."><div class="kl">Inventory Turnover</div><div class="kv tt">11.4x/yr</div><div class="ks">Target 10–14x ✓</div></div>
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="AI demand forecasting keeping spoilage and expired stock below 3%."><div class="kl">Waste Rate</div><div class="kv tg">2.8%</div><div class="ks">Target &lt;3% ✓</div></div>
+    <div class="kpi" style="--kpi-accent:var(--green)" data-tip="Stock-out incidents tracked across all 18 active SKUs."><div class="kl">Stock-Out Rate</div><div class="kv tg">1.2%</div><div class="ks">Target &lt;2% ✓</div></div>
+  </div>
+  <div class="card mb16"><div class="ct" data-tip="Click any vendor to expand quality, delivery, and pricing details">Vendor Intelligence — click to expand</div><div id="vendCards"></div></div>
+  <div class="g2"><div class="card"><div class="ct">Ingredient Inventory</div><div id="invL"></div></div><div><div class="card mb12"><div class="ct">Logistics Partners</div><div id="logL"></div></div><div class="aibox"><div class="aibox-t">⚡ Procurement Tip</div><p>Quarterly bulk from Guntur (Red Chilli) saves 18–22% vs spot pricing. Consolidate with Erode turmeric — same logistics route saves ₹12k/shipment.</p></div></div></div>
+</div>
+
+<!-- RECIPE LAB -->
+<div id="s-recipe" class="sec">
+  <h2>Recipe Innovation Lab</h2><p class="sub">AI-powered SOP generator — exact gram quantities, roasting temps, FSSAI quality checkpoints</p>
+  <div class="g2">
+    <div><div class="card mb16"><div class="ct">Trending Flavor Intelligence</div><div id="trendF"></div></div><div class="card"><div class="ct">AI-Suggested Recipes</div><div id="sugR"></div></div></div>
+    <div class="card">
+      <div class="f5 mb8">Recipe Generator</div>
+      <div class="tsm tm mb16">Select 2+ ingredients from inventory. AI generates a commercially viable 500g batch SOP.</div>
+      <div class="ig" id="ingGrid"></div>
+      <button class="btn btn-p wf mb8" id="genBtn" onclick="genRecipe()" disabled data-tip="Minimum 2 ingredients required">Select 2+ ingredients to generate</button>
+      <div id="recOut"></div>
+    </div>
+  </div>
+</div>
+
+<!-- PACKAGING -->
+<div id="s-packaging" class="sec">
+  <h2>Packaging Intelligence Studio</h2><p class="sub">AI strategy + DALL-E 3 visual mockup — no external design agency needed</p>
+  <div class="g2">
+    <div><div class="card mb16"><div class="ct">Packaging Format Library</div><div id="pkgFmt"></div></div><div class="card"><div class="ct">Consumer Survey Intelligence</div><div id="survI"></div></div></div>
+    <div class="card">
+      <div class="f5 mb4">AI Packaging Design Generator</div>
+      <div class="tsm tm mb16">4 questions → AI strategy + DALL-E 3 packaging visual (downloadable PNG)</div>
+      <div style="background:var(--surf2);border-radius:var(--rs);padding:10px 12px;margin-bottom:12px;border-left:3px solid var(--teal)">
+        <div class="txs f5" style="margin-bottom:4px">OpenAI API Key <span style="color:var(--tx3);font-weight:400">(for packaging image — optional)</span></div>
+        <input type="password" id="oaiKey" placeholder="sk-..." style="font-family:monospace;font-size:11px;margin-bottom:4px" data-tip="Key used directly with OpenAI API — never stored or logged anywhere">
+        <div class="txs tm">Used only in your browser. Never stored or sent anywhere except OpenAI.</div>
+      </div>
+      <div id="pkgGen"></div>
+      <div id="pkgImg" style="margin-top:12px"></div>
+    </div>
+  </div>
+</div>
+
+<!-- OPERATIONS -->
+<div id="s-operations" class="sec">
+  <h2>Operations Intelligence</h2><p class="sub">Facility management, equipment health, location strategy, energy optimization</p>
+  <div class="g2 mb16"><div class="card"><div class="ct">Location Intelligence — Bangalore</div><div id="locC"></div></div><div><div class="card mb12"><div class="ct">Equipment Health Monitor</div><div id="eqL"></div></div><div class="aibox"><div class="aibox-t">⚡ Location Recommendation</div><p>Bommasandra optimal: ₹28–45/sq.ft, 1200–1500 sq.ft. 15 min to Peenya packaging vendors. APMC Yeshwanthpur in 40 min for emergency procurement.</p></div></div></div>
+  <div class="card mb16"><div class="ct" data-tip="Track energy mix across electricity, gas, and solar systems">Energy Optimization</div><div id="enB"></div><div class="aibox mt12" style="margin-top:10px"><div class="aibox-t">⚡ Energy Savings</div><p>Solar for cold storage (₹3L–8L) saves ₹18k–28k/month. Payback 14–22 months. Bio-gas from organic waste offsets 8–12% LPG usage by Year 2.</p></div></div>
+  <div class="card"><div class="ct">Production Zone Layout</div><div id="facZ"></div></div>
+</div>
+
+<!-- CONTACTS -->
+<div id="s-contacts" class="sec">
+  <h2>Partner Contacts</h2><p class="sub">Verified directory — Bangalore logistics and supply chain partners</p>
+  <div class="fx g8 mb16 wrap"><button class="btn btn-p bsm" onclick="fltC('all')">All Partners</button><button class="btn btn-s bsm" onclick="fltC('logistics')">Logistics</button><button class="btn btn-s bsm" onclick="fltC('supplychain')">3PL / Warehousing</button></div>
+  <div id="contCards"></div>
+  <div class="card mt16" style="margin-top:14px"><div class="ct">Quick Reference</div><div class="scroll-x"><table><thead><tr><th>Partner</th><th>Category</th><th>Phone</th><th>Email</th><th>Priority</th></tr></thead><tbody id="contT"></tbody></table></div></div>
+</div>
+
+<!-- VENDORS -->
+<div id="s-vendors" class="sec">
+  <h2>Vendor Discovery &amp; Outreach CRM</h2><p class="sub">AI-assisted sourcing via IndiaMART + TradeIndia with procurement pipeline tracker</p>
+  <div class="aibox mb16" style="background:var(--amber-lt);border-left-color:var(--amber)"><div class="aibox-t" style="color:var(--amber)">⚡ How this works</div><p>Each card opens direct IndiaMART and TradeIndia search URLs for verified registered suppliers. Login to see full phone numbers (intentional spam prevention). Add suppliers found to the pipeline. AI generates a call script and WhatsApp opener per ingredient.</p></div>
+  <div class="g2">
+    <div><input type="text" id="vSearch" placeholder="Search ingredients..." oninput="fltV()" style="margin-bottom:10px" data-tip="Filter ingredient categories by name or source region"><div id="vCats"></div></div>
+    <div>
+      <div class="fx jb ic mb12"><div class="f5 tsm">Vendor Pipeline (<span id="plCnt">0</span>)</div>
+        <select id="plFlt" onchange="renderPL()" style="width:auto;font-size:11px;padding:4px 8px"><option value="all">All statuses</option><option>Not contacted</option><option>Contacted</option><option>Sample requested</option><option>Sample received</option><option>Negotiating</option><option>Approved</option><option>Rejected</option></select>
+      </div>
+      <div id="plEntries"><div style="padding:28px;text-align:center;color:var(--tx3);font-size:12px;border:1px dashed var(--bdr);border-radius:var(--r)">Click an ingredient → "Add to Pipeline" to begin tracking outreach</div></div>
+      <div id="plSum"></div>
+    </div>
+  </div>
+</div>
+
+</div></div>
+<div id="healToast"></div>
+<script>
+// ═══════════════════════════════════════════════════════════
+// SELF-HEALING BOT — monitors sections, auto-restores on break
+// ═══════════════════════════════════════════════════════════
+const HealBot = {
+  snaps:{}, errs:{},
+  toast(msg,type='ok'){
+    const t=document.getElementById('healToast'),dot=document.getElementById('healDot');
+    if(!t)return;
+    t.textContent=(type==='heal'?'🔧 ':type==='warn'?'⚠️ ':'✓ ')+msg;
+    t.className='show';
+    dot.className='heal-dot'+(type==='warn'?' warn':'');
+    setTimeout(()=>{t.className='';dot.className='heal-dot';},4000);
+  },
+  snap(id){const el=document.getElementById(id);if(el&&el.innerHTML.trim().length>40)this.snaps[id]=el.innerHTML;},
+  restore(id){const el=document.getElementById(id);if(el&&this.snaps[id]){el.innerHTML=this.snaps[id];this.toast('Section "'+id+'" auto-restored','heal');return true;}return false;},
+  check(id,fn){
+    const el=document.getElementById(id);if(!el)return;
+    const bad=el.innerHTML.trim()===''||el.innerHTML.trim()==='<div></div>';
+    if(bad){
+      this.errs[id]=(this.errs[id]||0)+1;
+      if(this.errs[id]>=2){if(this.restore(id)){this.errs[id]=0;}else if(fn){try{fn();this.errs[id]=0;}catch(e){}}}
+    }else{this.errs[id]=0;}
+  },
+  run(){
+    const chk=[
+      ['chBars',rChBars],['skuBars',rSkuBars],['plT',rPL],['mpT',rMp],['skuR',rSkuR],
+      ['vendCards',rVend],['invL',rInv],['logL',rLog],['ingGrid',rIng],
+      ['trendF',rTrends],['sugR',rSugR],['pkgFmt',rPkgFmt],['survI',rSurvI],
+      ['locC',rLoc],['eqL',rEq],['enB',rEn],['facZ',rFac],
+      ['contCards',rContacts],['vCats',()=>rVCats()]
+    ];
+    chk.forEach(([id,fn])=>this.check(id,fn));
+  },
+  snapAll(){setTimeout(()=>{['chBars','skuBars','plT','mpT','skuR','vendCards','invL','logL','ingGrid','trendF','sugR','pkgFmt','survI','locC','eqL','enB','facZ','contCards','vCats'].forEach(id=>this.snap(id));},2500);},
+  init(){
+    window.addEventListener('error',e=>{
+      if(!String(e.message).includes('exceeded_limit')){this.toast('JS error detected — scanning sections...','warn');setTimeout(()=>this.run(),600);}
+    });
+    window.addEventListener('unhandledrejection',e=>{
+      if(!String(e.reason).includes('exceeded_limit')){this.toast('Async error — checking sections...','warn');setTimeout(()=>this.run(),600);}
+    });
+    setInterval(()=>this.run(),4000);
+    this.toast('Self-healing monitor active');
+  }
+};
+
+// ═══ DATA ═══
+const D={
+  ch:[{n:'Amazon',r:4.26},{n:'Zepto',r:3.55},{n:'Instamart',r:2.84},{n:'Flipkart',r:2.13},{n:'D2C Website',r:1.42}],
+  revTrend:[4.2,5.8,7.1,8.9,10.5,11.8,13.2,14.2],revLabels:['Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr'],
+  sku:[
+    {n:'Sambar Powder',m:74,o:820,p:'₹199',t:'↑'},{n:'Smart Biryani Kit',m:74,o:540,p:'₹399',t:'↑'},
+    {n:'Pepper Curry Leaves',m:78,o:410,p:'₹249',t:'↑'},{n:'Puliyogare Powder',m:71,o:390,p:'₹249',t:'→'},
+    {n:'Korean Fusion Sauce',m:68,o:340,p:'₹349',t:'↑'},{n:'Air Fryer Seasoning',m:78,o:320,p:'₹249',t:'↑'},
+    {n:'Butter Chicken Conc.',m:65,o:290,p:'₹299',t:'→'},{n:'Chef Finishing Spice',m:80,o:270,p:'₹299',t:'↑'},
+    {n:'Chilli Chicken Mix',m:66,o:210,p:'₹349',t:'↓'},{n:'Palak Paneer Paste',m:58,o:190,p:'₹399',t:'↓'}
+  ],
+  pl:[
+    {l:'Gross Revenue',v:1420000,pct:'',i:false,c:'var(--teal)'},{l:'Raw Material Cost',v:-418000,pct:'29.4%',i:true,c:'var(--coral)'},
+    {l:'Packaging Cost',v:-128000,pct:'9%',i:true,c:'var(--coral)'},{l:'Gross Profit',v:874000,pct:'62%',i:false,c:'var(--green)'},
+    {l:'Salaries (7 staff)',v:-285000,pct:'20%',i:true,c:'var(--amber)'},{l:'Facility (Bommasandra)',v:-52000,pct:'3.7%',i:true,c:'var(--amber)'},
+    {l:'Marketing Spend',v:-200000,pct:'14.1%',i:true,c:'var(--amber)'},{l:'Logistics & Fulfillment',v:-148000,pct:'10.4%',i:true,c:'var(--amber)'},
+    {l:'AI Stack & Tools',v:-35000,pct:'2.5%',i:true,c:'var(--amber)'},{l:'Net Profit',v:154000,pct:'10.8%',i:false,c:'var(--green)'}
+  ],
+  mktg:[{ch:'Instagram Ads',b:40,s:38},{ch:'Influencer',b:50,s:44},{ch:'Sampling Events',b:35,s:28},{ch:'Swiggy/Zomato Ads',b:45,s:51},{ch:'Content Creation',b:30,s:24}],
+  capex:[
+    {it:'Industrial Kitchen Equipment',b:23,s:18.2,st:'In Progress'},{it:'Facility Deposit (Bommasandra)',b:5,s:5,st:'Complete'},
+    {it:'Gas & Electrical Infrastructure',b:8.5,s:6.2,st:'In Progress'},{it:'Cold Storage Setup',b:4.5,s:4.5,st:'Complete'},
+    {it:'Packaging Infrastructure',b:5.5,s:3.8,st:'In Progress'},{it:'AI Stack & Software',b:4.5,s:2.8,st:'In Progress'},
+    {it:'QA/R&D Lab Setup',b:3.5,s:3.5,st:'Complete'},{it:'Compliance & FSSAI',b:2,s:1.75,st:'In Progress'},
+    {it:'Working Capital Buffer',b:12.5,s:8.9,st:'Ongoing'}
+  ],
+  mp:[
+    {pl:'Amazon',r:4.26,o:890,cm:'20%',g:18,ac:'Scale'},{pl:'Zepto',r:3.55,o:1120,cm:'24%',g:34,ac:'Scale'},
+    {pl:'Instamart',r:2.84,o:870,cm:'26%',g:28,ac:'Scale'},{pl:'Flipkart',r:2.13,o:610,cm:'18%',g:12,ac:'Hold'},
+    {pl:'D2C Website',r:1.42,o:310,cm:'0%',g:42,ac:'Invest'}
+  ],
+  pen:[{a:'Koramangala',sg:'Startup Ecosystem',v:38,t:60},{a:'HSR Layout',sg:'Tech Professionals',v:31,t:55},{a:'Indiranagar',sg:'Premium Consumers',v:24,t:50},{a:'Whitefield',sg:'Working Professionals',v:19,t:45}],
+  vend:[
+    {n:'Yeshwanthpur APMC',cat:'Spices',sc:92,pr:'₹240–340/kg',st:'primary',la:'2d ago'},
+    {n:'Kolar Fresh Farms',cat:'Curry Leaves',sc:88,pr:'₹80–160/kg',st:'primary',la:'1d ago'},
+    {n:'Bangalore Dairy Hub',cat:'Dairy Powder',sc:84,pr:'₹340–480/kg',st:'secondary',la:'5d ago'},
+    {n:'Tumkur Millet Co-op',cat:'Millets',sc:79,pr:'₹55–95/kg',st:'primary',la:'3d ago'},
+    {n:'Peenya Packaging Ltd',cat:'Pouches',sc:86,pr:'₹3–12/unit',st:'primary',la:'7d ago'},
+    {n:'KR Market (Emergency)',cat:'All Ingredients',sc:71,pr:'Variable',st:'emergency',la:'14d ago'}
+  ],
+  inv:[
+    {n:'Red Chilli (Byadgi)',s:45,r:20,st:'ok',src:'Long-distance bulk'},
+    {n:'Turmeric (Erode)',s:28,r:15,st:'ok',src:'Long-distance bulk'},
+    {n:'Curry Leaves Powder',s:8,r:10,st:'crit',src:'Kolar nearshore'},
+    {n:'Finger Millet',s:35,r:20,st:'ok',src:'Tumkur nearshore'},
+    {n:'Korean Chili Flakes',s:6,r:8,st:'crit',src:'Import'},
+    {n:'Black Pepper',s:14,r:10,st:'ok',src:'Spice Board'}
+  ],
+  log:[
+    {n:'Snowman Logistics',u:'Cold chain warehousing',c:'~8% logistics',st:'Active'},
+    {n:'Delhivery',u:'National fulfillment',c:'₹35–90/order',st:'Active'},
+    {n:'Porter',u:'Hyperlocal Bangalore',c:'₹60–120/trip',st:'Active'},
+    {n:'Shadowfax',u:'Last-mile quick delivery',c:'₹25–70/order',st:'Active'},
+    {n:'Apollo Supply Chain',u:'Integrated warehousing',c:'Monthly contract',st:'Evaluating'}
+  ],
+  ing:[
+    {id:'chili',n:'Red Chilli (Byadgi)',cat:'Base Spice',s:'45kg'},{id:'turmeric',n:'Turmeric (Erode)',cat:'Base Spice',s:'28kg'},
+    {id:'cumin',n:'Cumin',cat:'Base Spice',s:'18kg'},{id:'garlic',n:'Garlic Powder',cat:'Flavor Booster',s:'12kg'},
+    {id:'tamarind',n:'Tamarind Extract',cat:'Acidity',s:'22kg'},{id:'coconut',n:'Coconut Powder',cat:'Texture',s:'16kg'},
+    {id:'millet',n:'Finger Millet (Tumkur)',cat:'Health',s:'35kg'},{id:'curry_leaves',n:'Curry Leaves Powder',cat:'Flavor',s:'8kg'},
+    {id:'pepper',n:'Black Pepper',cat:'Base Spice',s:'14kg'},{id:'korean',n:'Korean Chili Flakes',cat:'Fusion',s:'6kg'}
+  ],
+  trends:[
+    {n:'Korean-Indian Fusion',sc:94,src:'Zomato/Swiggy',ic:'🔥'},{n:'High-Protein Masala',sc:89,src:'Instagram',ic:'🔥'},
+    {n:'Air Fryer Seasonings',sc:87,src:'YouTube',ic:'↑'},{n:'Millet-Based Health Mixes',sc:82,src:'Reddit/Health',ic:'↑'},
+    {n:'Smoked Peri-Peri',sc:78,src:'Instagram',ic:'↑'},{n:'Japanese Curry Fusion',sc:71,src:'Blinkit Trends',ic:'~'}
+  ],
+  srec:[
+    {n:'Korean-Millet Crunch Mix',m:81,d:94,sh:'10 months',p:'₹299',nt:'Fusion trend + health positioning + high repeat purchase'},
+    {n:'Protein Butter Chicken Paste',m:73,d:89,sh:'6 months',p:'₹449',nt:'Protein enhancement of bestseller SKU'},
+    {n:'Air Fryer All-Purpose Masala',m:79,d:87,sh:'12 months',p:'₹249',nt:'Air fryer trend + South Indian authentic profile'},
+    {n:'Tamarind-Pepper Rasam Kit',m:75,d:81,sh:'8 months',p:'₹199',nt:'Immune boost positioning, Bangalore winter demand'}
+  ],
+  pkg:[
+    {n:'Premium Matte Foil Pouch',tp:'Flexible',c:'₹8–12/unit',sh:'12 months',su:62,li:'+18%',ux:88,bf:'Gift boxes, premium spice kits'},
+    {n:'Eco Kraft Window Pouch',tp:'Sustainable',c:'₹6–9/unit',sh:'8 months',su:91,li:'+11%',ux:79,bf:'Health mixes, millet products'},
+    {n:'Retort Glass Jar',tp:'Premium Rigid',c:'₹18–28/unit',sh:'18 months',su:85,li:'+31%',ux:94,bf:'Curry concentrates, sauces'},
+    {n:'Vacuum Stand-Up Pouch',tp:'Flexible',c:'₹4–7/unit',sh:'10 months',su:55,li:'+9%',ux:72,bf:'Daily-use powders, blends'}
+  ],
+  surv:[
+    {t:'68% of users prefer resealable packaging for spice mixes',c:'UX',im:'high'},
+    {t:'QR code with recipe video increases repeat purchase by 23%',c:'Engagement',im:'high'},
+    {t:'Matte texture outperforms glossy in premium segment',c:'Design',im:'medium'},
+    {t:'Serving size callout on front increases conversion 14%',c:'Labeling',im:'medium'},
+    {t:'Green color palette triggers health association in 74%',c:'Color',im:'high'},
+    {t:'South Indian script builds regional trust (+19% intent)',c:'Cultural',im:'medium'}
+  ],
+  loc:[
+    {n:'Bommasandra',r:'₹28–45/sq.ft',sc:94,p:'Best cost-benefit + logistics ecosystem',st:'rec'},
+    {n:'Jigani',r:'₹20–35/sq.ft',sc:89,p:'Lowest rent, ideal for future scaling',st:'sec'},
+    {n:'Peenya',r:'₹35–55/sq.ft',sc:76,p:'Manufacturing ecosystem, packaging vendors nearby',st:'av'},
+    {n:'Hoskote',r:'₹18–30/sq.ft',sc:71,p:'Warehouse-friendly, highway access',st:'av'}
+  ],
+  eq:[
+    {n:'Industrial Steam Kettle',c:'₹2L–5L',ow:'Owned',m:'Good',en:'Hybrid'},
+    {n:'Ribbon Blender',c:'₹1.5L–3L',ow:'Owned',m:'Good',en:'Electric'},
+    {n:'Retort Processing Unit',c:'₹4L–10L',ow:'Leased',m:'Service due',en:'Electric'},
+    {n:'Vacuum Packaging Machine',c:'₹80k–2L',ow:'Owned',m:'Good',en:'Electric'},
+    {n:'Cold Storage Unit',c:'₹3L–6L',ow:'Owned',m:'Good',en:'Electric'},
+    {n:'Commercial Gas Burner',c:'₹80k–2L',ow:'Owned',m:'Warning',en:'LPG'}
+  ],
+  en:[
+    {s:'Commercial Electricity',u:68,t:60,st:'Monitor',c:'var(--amber)'},
+    {s:'Industrial Gas (LPG)',u:22,t:20,st:'On track',c:'var(--green)'},
+    {s:'Solar Backup',u:10,t:20,st:'Expand',c:'var(--blue)'}
+  ],
+  zones:[
+    {n:'Hot Cooking Zone',a:'350–500 sq.ft',f:'Curry paste and sauce preparation',bg:'var(--coral-lt)',br:'var(--coral)'},
+    {n:'Dry Blending Zone',a:'200–300 sq.ft',f:'Spice and masala mixing',bg:'var(--amber-lt)',br:'var(--amber)'},
+    {n:'Packaging Zone',a:'250–350 sq.ft',f:'Vacuum sealing and packing',bg:'var(--blue-lt)',br:'var(--blue)'},
+    {n:'Cold Storage',a:'120–200 sq.ft',f:'Ingredient preservation',bg:'var(--teal-lt)',br:'var(--teal)'},
+    {n:'QA and R&D Lab',a:'120–180 sq.ft',f:'Recipe and shelf-life testing',bg:'var(--purple-lt)',br:'var(--purple)'}
+  ],
+  contacts:[
+    {id:'snowman',n:'Snowman Logistics Ltd.',cat:'Cold Chain',tp:'logistics',tg:"India's #1 cold supply chain",ph:'+91-80-3993-9500',em:'info@snowman.in',wb:'https://snowman.in',ad:'No. 54, Old Madras Road, Virgonagar, Bangalore 560 049',ex:['Bangalore-2: Bidarahalli, KA 560049','Bangalore-3: Nelamangala, KA 562123'],cts:[{r:'CEO',nm:'Sukanya Shetty',em:'sukanya.shetty@snowman.in'}],sv:['Temp-controlled warehousing','Cold chain transport','100+ city network'],imp:'critical',ctr:'Monthly warehousing contract',co:'₹18k–35k/month',nt:'Primary cold chain partner. Critical for sauce concentrates and fresh ingredient preservation.'},
+    {id:'delhivery',n:'Delhivery Limited',cat:'National Fulfillment',tp:'logistics',tg:"India's largest integrated logistics",ph:'+91-80-6985-6101',tf:'1800-103-6354',em:'customer.support@delhivery.com',wb:'https://delhivery.com',ad:'No. 83, Prestige Copper Arch, Bangalore',cts:[{r:'Customer Support',nm:'Business Team',em:'customer.support@delhivery.com'}],sv:['Express parcel','19k+ pincodes','Reverse logistics'],imp:'high',ctr:'Per-shipment / volume contract',co:'₹35–90/order',nt:'Primary national fulfillment for Amazon and Flipkart. Negotiate volume pricing at 3000+ orders/month.'},
+    {id:'porter',n:'Porter (Smartshift Logistics)',cat:'Hyperlocal Transport',tp:'logistics',tg:"India's largest intra-city logistics marketplace",ph:'080-4410-4410',em:'help@porter.in',wb:'https://porter.in',ad:'BCM Prime, Bannerghatta Main Rd, Bengaluru 560041',cts:[{r:'Enterprise Sales',nm:'Enterprise Team',em:'help@theporter.in'}],sv:['Mini-truck delivery','Two-wheeler express','Enterprise fleet'],imp:'high',ctr:'Porter Enterprise account (free)',co:'₹60–120/trip',nt:'Use Porter Enterprise for daily raw material runs from Yeshwanthpur APMC to Bommasandra.'},
+    {id:'shadowfax',n:'Shadowfax Technologies',cat:'Last-Mile Delivery',tp:'logistics',tg:"India's leading last-mile and quick commerce partner",ph:'+91-80681-72518',em:'hello@shadowfax.in',wb:'https://shadowfax.in',ad:'Appek Building, 5th Block, Koramangala, Bengaluru 560095',cts:[{r:'Co-Founder CBO',nm:'Praharsh Chandra',em:'praharsh@shadowfax.in'}],sv:['Same-day delivery','30-min intracity','Quick commerce'],imp:'critical',ctr:'D2C + Zepto/Instamart last-mile',co:'₹25–70/order',nt:'Critical for Zepto and Instamart last-mile fulfillment. 2500+ cities, 15100+ PIN codes.'},
+    {id:'apollo',n:'Apollo Supply Chain Pvt. Ltd.',cat:'Integrated 3PL',tp:'supplychain',tg:'Preferred integrated logistics for 150+ leading brands',ph:'Via website contact form',em:'info@apollosupplychain.com',wb:'https://apollosupplychain.com/contact-us/',ad:'Anugondanahalli, Bengaluru 562114 (24 hrs)',cts:[{r:'Corporate Enquiries',nm:'Business Team',em:'info@apollosupplychain.com'}],sv:['Integrated warehousing','3PL contract logistics','Supply chain consulting'],imp:'medium',ctr:'Evaluating — shared warehousing',co:'Monthly contract (TBD)',nt:'Evaluate for Year 2 scale-up when orders cross 10,000/month.'},
+    {id:'coldman',n:'Coldman Logistics',cat:'Temp-Controlled Transport',tp:'logistics',tg:'Specialized cold chain transport for perishables',ph:'Contact via IndiaMART',em:'info@coldman.in',wb:'https://coldman.in',ad:'Bangalore (multiple hubs)',cts:[{r:'Operations',nm:'Logistics Team',em:'info@coldman.in'}],sv:['Temp-controlled transport','Reefer fleet','Cold chain last-mile'],imp:'medium',ctr:'Secondary cold transport backup',co:'₹8–15/km',nt:'Secondary backup to Snowman for peak Diwali/festival season capacity crunch.'}
+  ],
+  vCats:[
+    {id:'chilli',n:'Red Chilli (Byadgi / Guntur)',q:'200–500 kg/month',bu:'₹180–340/kg',src:'Byadgi, Guntur',im:'byadgi red chilli powder wholesale Bangalore',ti:'red chilli powder manufacturer Karnataka',urg:'high',nt:'Prefer Byadgi for colour, Guntur for heat. 3-vendor redundancy model.'},
+    {id:'turmeric',n:'Turmeric Powder (Erode / Salem)',q:'100–250 kg/month',bu:'₹140–260/kg',src:'Erode, Tamil Nadu',im:'turmeric powder wholesale supplier Erode Tamil Nadu',ti:'turmeric powder bulk supplier South India',urg:'medium',nt:'Quarterly bulk from Erode. Keep 15-day Bangalore buffer stock.'},
+    {id:'curry',n:'Curry Leaves / Curry Leaves Powder',q:'30–80 kg/month',bu:'₹50–160/kg',src:'Kolar, Tamil Nadu farms',im:'curry leaves powder supplier Bangalore Karnataka',ti:'curry leaves fresh dried supplier Kolar',urg:'critical',nt:'CRITICAL: 8kg remaining. Nearshore Kolar preferred for freshness. Same-day procurement possible.'},
+    {id:'millets',n:'Finger Millet / Multi-Millet Mix',q:'150–300 kg/month',bu:'₹40–95/kg',src:'Tumkur, North Karnataka',im:'finger millet ragi wholesale supplier Tumkur Karnataka',ti:'millet supplier organic Karnataka farmer',urg:'medium',nt:'Prefer farm-direct from Tumkur FPOs. Organic certification a bonus.'},
+    {id:'pouch',n:'Flexible Food Packaging Pouches',q:'5,000–15,000 units/month',bu:'₹2–12/unit',src:'Peenya / Bommasandra',im:'food packaging pouch manufacturer Peenya Bangalore',ti:'flexible food pouch vacuum seal manufacturer Bangalore',urg:'high',nt:'FSSAI food-grade certification required. Matte finish preferred. MOQ negotiation critical.'},
+    {id:'gochugaru',n:'Korean Chilli Flakes (Gochugaru)',q:'20–50 kg/month',bu:'₹400–800/kg',src:'Import via Mumbai / Delhi',im:'korean chilli flakes gochugaru importer India',ti:'Korean chilli powder wholesale India importer',urg:'critical',nt:'CRITICAL: 6kg stock. Fusion SKU dependency. Find 2 importer backups urgently.'},
+    {id:'dairy',n:'Dairy Powder (Milk / Cream Powder)',q:'50–120 kg/month',bu:'₹280–480/kg',src:'Gujarat (Anand)',im:'skimmed milk powder food grade supplier Gujarat',ti:'dairy powder wholesale supplier India food grade',urg:'low',nt:'Contract quarterly from Gujarat. Use AMUL/Hatsun distributor for emergency.'},
+    {id:'pepper',n:'Black Pepper (Malabar / Wayanad)',q:'40–100 kg/month',bu:'₹600–900/kg',src:'Kerala, Spice Board certified',im:'black pepper Malabar Kerala supplier wholesale',ti:'black pepper supplier Wayanad Kerala bulk',urg:'low',nt:'Spice Board of India certified origin preferred. Premium product input.'}
+  ],
+  crmLeads:[
+    {name:'Rajesh Nair',company:'FoodX Distributors',channel:'D2C',status:'Hot',value:'₹45k',last_contact:'2 days ago'},
+    {name:'Priya Sharma',company:"Nature's Basket",channel:'Retail',status:'Warm',value:'₹1.2L',last_contact:'5 days ago'},
+    {name:'Amit Gupta',company:'BigBasket B2B',channel:'B2B',status:'In Talks',value:'₹3.5L',last_contact:'1 week ago'},
+    {name:'Sunita Reddy',company:'Koramangala Co-op',channel:'Retail',status:'New',value:'₹28k',last_contact:'Today'},
+    {name:'Vikram Patel',company:'Swiggy Instamart',channel:'Quick Commerce',status:'Hot',value:'₹8L',last_contact:'3 days ago'},
+    {name:'Meera Iyer',company:'HSR Supermart',channel:'Retail',status:'Warm',value:'₹60k',last_contact:'4 days ago'}
+  ],
+  crmOrders:[
+    {order_id:'ORD-1041',customer:'Amazon Seller',sku:'Sambar Powder 200g',platform:'Amazon',value:'₹2.4L',status:'Fulfilled',date:'Apr 28'},
+    {order_id:'ORD-1040',customer:'Zepto Dark Store',sku:'Air Fryer Kit 150g',platform:'Zepto',value:'₹85k',status:'In Transit',date:'Apr 27'},
+    {order_id:'ORD-1039',customer:'Direct Customer',sku:'Biryani Spice Kit',platform:'D2C',value:'₹12k',status:'Packed',date:'Apr 27'},
+    {order_id:'ORD-1038',customer:'Instamart Hub',sku:'Korean Fusion Sauce',platform:'Instamart',value:'₹1.1L',status:'Fulfilled',date:'Apr 26'},
+    {order_id:'ORD-1037',customer:'Flipkart Seller',sku:'Sambar Powder Bulk',platform:'Flipkart',value:'₹78k',status:'Returned',date:'Apr 25'}
+  ],
+  crmVendors:[
+    {vendor:'Yeshwanthpur APMC',category:'Red Chilli',contact:'Ramu +91-9844001122',rating:'4.8',last_order:'Apr 26',status:'Active'},
+    {vendor:'Kolar Fresh Farms',category:'Curry Leaves',contact:'Venkat +91-9900334455',rating:'4.5',last_order:'Apr 27',status:'Active'},
+    {vendor:'Tumkur Millet Co-op',category:'Millets',contact:'FPO Manager +91-9876543210',rating:'4.2',last_order:'Apr 22',status:'Active'},
+    {vendor:'Peenya Packaging Ltd',category:'Pouches',contact:'Sales +91-8041234567',rating:'4.6',last_order:'Apr 20',status:'Active'},
+    {vendor:'Gujarat Dairy Hub',category:'Dairy Powder',contact:'Agent +91-9099887766',rating:'4.0',last_order:'Apr 15',status:'Reviewing'}
+  ],
+  crmInventory:[
+    {ingredient:'Red Chilli (Byadgi)',stock_kg:45,reorder_at_kg:20,status:'OK',supplier:'Yeshwanthpur APMC',last_updated:'Today'},
+    {ingredient:'Turmeric (Erode)',stock_kg:28,reorder_at_kg:15,status:'OK',supplier:'Erode Trader',last_updated:'Apr 26'},
+    {ingredient:'Curry Leaves Powder',stock_kg:8,reorder_at_kg:10,status:'CRITICAL',supplier:'Kolar Farm',last_updated:'Apr 25'},
+    {ingredient:'Finger Millet',stock_kg:35,reorder_at_kg:20,status:'OK',supplier:'Tumkur Co-op',last_updated:'Apr 24'},
+    {ingredient:'Korean Chili Flakes',stock_kg:6,reorder_at_kg:8,status:'CRITICAL',supplier:'Import Agent',last_updated:'Apr 23'},
+    {ingredient:'Black Pepper',stock_kg:14,reorder_at_kg:10,status:'OK',supplier:'Spice Board',last_updated:'Apr 22'}
+  ]
+};
+
+// ═══ HELPERS ═══
+const $=id=>document.getElementById(id);
+const bdg=(t,c)=>`<span class="bdg b${c}">${t}</span>`;
+const pb=(v,mx,c)=>`<div class="pw"><div class="pb" style="width:${Math.min(100,Math.round(v/mx*100))}%;background:${c}"></div></div>`;
+const fmt=n=>(Math.abs(n)>=100000?'₹'+(Math.abs(n)/100000).toFixed(1)+'L':'₹'+Math.abs(n).toLocaleString('en-IN'));
+const impBdg=i=>i==='critical'?bdg('Critical','c'):i==='high'?bdg('High','t'):bdg('Medium','a');
+const stBdg=s=>s==='primary'?bdg('Primary','g'):s==='secondary'?bdg('Secondary','a'):bdg('Emergency','c');
+const urgBdg=u=>u==='critical'?bdg('⚠ Critical','c'):u==='high'?bdg('High','a'):u==='medium'?bdg('Medium','t'):bdg('Low','z');
+const mntBdg=m=>m==='Good'?bdg(m,'g'):m==='Service due'?bdg(m,'a'):bdg(m,'c');
+const statusBdgCRM=s=>{const sl=(s||'').toLowerCase();return sl==='hot'||sl==='active'||sl==='fulfilled'||sl==='ok'||sl==='approved'?bdg(s,'g'):sl==='warm'||sl==='in talks'||sl==='in transit'||sl==='packed'?bdg(s,'a'):sl==='critical'||sl==='returned'||sl==='rejected'?bdg(s,'c'):sl==='new'||sl==='reviewing'?bdg(s,'b'):bdg(s,'z');};
+
+// ═══ XML PARSERS (immune to JSON special chars) ═══
+function parseXML(text){
+  const get=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','i');const m=text.match(r);return m?m[1].trim():''};
+  const all=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','gi');const o=[];let m;while((m=r.exec(text))!==null)o.push(m[1].trim());return o};
+  const ings=all('ingredient').map(b=>{const g=t=>{const r2=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','i');const m2=b.match(r2);return m2?m2[1].trim():''};return{name:g('name'),quantityGrams:parseFloat(g('grams'))||0,role:g('role'),sopNote:g('sopnote')};});
+  return{productName:get('productname'),tagline:get('tagline'),targetConsumer:get('targetconsumer'),batchSize:get('batchsize')||'500g',ingredients:ings,sopSteps:all('step'),qualityChecks:all('check'),margin:get('margin'),price:get('price'),shelfLife:get('shelflife'),packaging:get('packaging'),marketingHook:get('marketinghook'),demandScore:get('demandscore'),channelStrategy:get('channelstrategy')};
+}
+function parsePkgXML(text){
+  const get=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','i');const m=text.match(r);return m?m[1].trim():''};
+  const all=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','gi');const o=[];let m;while((m=r.exec(text))!==null)o.push(m[1].trim());return o};
+  return{packagingType:get('packagingtype'),material:get('material'),dimensions:get('dimensions'),colorPalette:all('color'),frontLabel:{headline:get('headline'),subheadline:get('subheadline'),keyCallouts:all('callout')},qrCodeSuggestion:get('qrcode'),regionalizationTip:get('regiontip'),estimatedCost:get('cost'),conversionLiftEstimate:get('conversionlift'),sustainabilityScore:get('sustainabilityscore'),vendorSuggestion:get('vendor')};
+}
+function parseOutXML(text){
+  const get=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','i');const m=text.match(r);return m?m[1].trim():''};
+  const all=t=>{const r=new RegExp('<'+t+'>([\\s\\S]*?)</'+t+'>','gi');const o=[];let m;while((m=r.exec(text))!==null)o.push(m[1].trim());return o};
+  return{outreachScript:get('callscript'),whatsappOpener:get('whatsapp'),keyQuestionsToAsk:all('question'),redFlags:all('redflag'),negotiationTips:all('tip'),alternativeSearchTerms:all('searchterm')};
+}
+
+// ═══ CHART.JS ═══
+const CC={teal:'rgba(29,158,117,1)',tealA:'rgba(29,158,117,0.15)',amber:'rgba(186,117,23,1)',amberA:'rgba(186,117,23,0.15)',blue:'rgba(24,95,165,1)',blueA:'rgba(24,95,165,0.15)',coral:'rgba(153,60,29,1)',coralA:'rgba(153,60,29,0.15)',green:'rgba(59,109,17,1)',greenA:'rgba(59,109,17,0.15)',purple:'rgba(83,74,183,1)',purpleA:'rgba(83,74,183,0.15)'};
+const cOpts={responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'DM Sans',size:10},boxWidth:10,padding:8}},tooltip:{backgroundColor:'#1A1A18',titleFont:{family:'DM Sans',size:11},bodyFont:{family:'DM Sans',size:11},padding:8,cornerRadius:6}},scales:{x:{grid:{display:false},ticks:{font:{family:'DM Sans',size:10}}},y:{grid:{color:'rgba(0,0,0,.05)'},ticks:{font:{family:'DM Sans',size:10}}}}};
+let charts={};
+function mkChart(id,cfg){if(charts[id]){try{charts[id].destroy();}catch(e){}}const ctx=$(id);if(!ctx)return;charts[id]=new Chart(ctx,cfg);return charts[id];}
+
+function renderCharts(){
+  mkChart('cRevenue',{type:'line',data:{labels:D.revLabels,datasets:[{label:'Revenue (₹L)',data:D.revTrend,borderColor:CC.teal,backgroundColor:CC.tealA,fill:true,tension:.4,pointRadius:4,pointHoverRadius:6}]},options:{...cOpts,plugins:{...cOpts.plugins,legend:{display:false}}}});
+  mkChart('cChannels',{type:'doughnut',data:{labels:D.ch.map(c=>c.n),datasets:[{data:D.ch.map(c=>c.r),backgroundColor:[CC.teal,CC.blue,CC.amber,CC.coral,CC.purple],borderWidth:2,borderColor:'#fff'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{family:'DM Sans',size:10},boxWidth:8,padding:5}},tooltip:{backgroundColor:'#1A1A18',bodyFont:{family:'DM Sans',size:11},padding:8,cornerRadius:6}},cutout:'65%'}});
+  mkChart('cMargins',{type:'line',data:{labels:D.revLabels,datasets:[{label:'Gross Margin %',data:[58,59,60,61,62,62,62,62],borderColor:CC.green,backgroundColor:CC.greenA,fill:true,tension:.3},{label:'Net Margin %',data:[3,5,6,8,9,10,10,11],borderColor:CC.teal,backgroundColor:'transparent',tension:.3,borderDash:[4,4]}]},options:{...cOpts,scales:{...cOpts.scales,y:{...cOpts.scales.y,min:0,max:80}}}});
+  mkChart('cSkuMargin',{type:'bar',data:{labels:D.sku.slice(0,8).map(s=>s.n.split(' ').slice(0,2).join(' ')),datasets:[{label:'Gross Margin %',data:D.sku.slice(0,8).map(s=>s.m),backgroundColor:D.sku.slice(0,8).map(s=>s.m>75?CC.green:s.m>70?CC.teal:CC.amber)}]},options:{...cOpts,indexAxis:'y',plugins:{...cOpts.plugins,legend:{display:false}},scales:{x:{...cOpts.scales.x,min:50,max:90},y:{grid:{display:false},ticks:{font:{family:'DM Sans',size:9}}}}}});
+  mkChart('cOrders',{type:'bar',data:{labels:D.mp.map(m=>m.pl),datasets:[{label:'Orders',data:D.mp.map(m=>m.o),backgroundColor:[CC.teal,CC.blue,CC.amber,CC.coral,CC.purple]}]},options:{...cOpts,plugins:{...cOpts.plugins,legend:{display:false}}}});
+  mkChart('cBudget',{type:'bar',data:{labels:D.mktg.map(m=>m.ch.split(' ')[0]),datasets:[{label:'Budget (₹k)',data:D.mktg.map(m=>m.b),backgroundColor:CC.blueA,borderColor:CC.blue,borderWidth:1},{label:'Spent (₹k)',data:D.mktg.map(m=>m.s),backgroundColor:D.mktg.map(m=>m.s>m.b?CC.coralA:CC.tealA),borderColor:D.mktg.map(m=>m.s>m.b?CC.coral:CC.teal),borderWidth:1}]},options:{...cOpts}});
+  mkChart('cRadar',{type:'radar',data:{labels:['Logistics Cost','Inventory Turnover','Vendor Score','Margin','Repeat Purchase','Low Waste'],datasets:[{label:'Actual',data:[88,81,87,62,34,72],backgroundColor:CC.tealA,borderColor:CC.teal,pointBackgroundColor:CC.teal},{label:'Target',data:[88,85,90,65,40,85],backgroundColor:CC.amberA,borderColor:CC.amber,borderDash:[4,4],pointBackgroundColor:CC.amber}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{family:'DM Sans',size:10},boxWidth:8}},tooltip:{backgroundColor:'#1A1A18',bodyFont:{family:'DM Sans',size:11},padding:8,cornerRadius:6}},scales:{r:{grid:{color:'rgba(0,0,0,.07)'},ticks:{display:false},pointLabels:{font:{family:'DM Sans',size:10}}}}}});
+  mkChart('cCrmFunnel',{type:'bar',data:{labels:['New','Warm','Hot','In Talks','Won'],datasets:[{label:'Leads',data:[12,8,6,4,3],backgroundColor:[CC.blueA,CC.amberA,CC.coralA,CC.purpleA,CC.greenA],borderColor:[CC.blue,CC.amber,CC.coral,CC.purple,CC.green],borderWidth:1.5}]},options:{...cOpts,plugins:{...cOpts.plugins,legend:{display:false}}}});
+}
+
+// ═══ TABS ═══
+const TAB_IDS=['dashboard','charts','crm','finance','commerce','supply','recipe','packaging','operations','contacts','vendors'];
+function sw(id){
+  TAB_IDS.forEach(t=>{const s=$('s-'+t);if(s)s.classList.remove('active')});
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('active'));
+  const s=$('s-'+id);if(s)s.classList.add('active');
+  const idx=TAB_IDS.indexOf(id);
+  const btns=document.querySelectorAll('.tb');
+  if(btns[idx])btns[idx].classList.add('active');
+  if(id==='charts')setTimeout(renderCharts,50);
+}
+function sfv(v){['pl','budget','capex'].forEach(x=>$('fv-'+x).style.display=x===v?'block':'none');}
+
+// ═══ ALL RENDER FUNCTIONS ═══
+function renderAll(){rChBars();rSkuBars();rPL();rMktg();rCash();rCapex();rMp();rSkuR();rPen();rVend();rInv();rLog();rIng();rTrends();rSugR();rPkgFmt();rSurvI();initPkgGen();rLoc();rEq();rEn();rFac();rContacts();rVCats();initCRM();HealBot.snapAll();}
+
+function rChBars(){$('chBars').innerHTML=D.ch.map(c=>`<div style="margin-bottom:9px"><div class="fx jb tsm mb8" style="margin-bottom:3px"><span>${c.n}</span><span class="f5 tt">₹${c.r}L</span></div>${pb(c.r,D.ch[0].r+1,'var(--teal)')}</div>`).join('');}
+function rSkuBars(){$('skuBars').innerHTML=D.sku.slice(0,5).map(s=>`<div style="margin-bottom:9px"><div class="fx jb txs mb8" style="margin-bottom:3px"><span class="tm">${s.n}</span><span class="f5" style="color:${s.m>75?'var(--green)':'var(--teal)'}">${s.m}%</span></div>${pb(s.m,100,s.m>75?'var(--green)':'var(--teal)')}</div>`).join('');}
+function rPL(){$('plT').innerHTML=D.pl.map(r=>`<tr><td style="padding-left:${r.i?'24px':'10px'};color:${r.i?'var(--tx2)':'var(--tx)'}">${r.i?'':'<strong>'}${r.l}${r.i?'':'</strong>'}</td><td style="font-weight:500;color:${r.c}">${r.v<0?'-':''}${fmt(r.v)}</td><td class="txs tm">${r.pct}</td></tr>`).join('');}
+function rMktg(){$('mktgB').innerHTML=D.mktg.map(b=>`<div style="margin-bottom:10px"><div class="fx jb tsm mb8" style="margin-bottom:3px"><span>${b.ch}</span><span style="color:${b.s>b.b?'var(--coral)':'var(--teal)'}">₹${b.s}k / ₹${b.b}k</span></div>${pb(b.s,b.b,b.s>b.b?'var(--coral)':'var(--teal)')}</div>`).join('');}
+function rCash(){$('cashF').innerHTML=[{mo:'May 2025',r:'₹15.8L',b:'₹2.9L'},{mo:'Jun 2025',r:'₹17.5L',b:'₹3.1L'},{mo:'Jul 2025',r:'₹19.2L',b:'₹3.25L'}].map(f=>`<div style="padding:9px 0;border-bottom:1px solid var(--bdr)"><div class="f5 tsm">${f.mo}</div><div class="fx g12 mt8" style="margin-top:5px"><span class="txs tt">Rev ${f.r}</span><span class="txs tc">Burn ${f.b}</span>${bdg('Healthy','g')}</div></div>`).join('')+`<div class="aibox mt12" style="margin-top:10px"><div class="aibox-t">⚡ Break-even Forecast</div><p>Net positive Rs.3L+/month by Month 18 — within 16–24 month target window.</p></div>`;}
+function rCapex(){$('capexT').innerHTML=D.capex.map(c=>`<div class="fx ic g12" style="padding:9px 0;border-bottom:1px solid var(--bdr)"><div style="flex:1"><div class="tsm f5">${c.it}</div><div class="txs tm">₹${c.s}L / ₹${c.b}L</div></div><div style="width:100px">${pb(c.s,c.b,c.s>=c.b?'var(--green)':'var(--amber)')}</div>${c.st==='Complete'?bdg(c.st,'g'):c.st==='In Progress'?bdg(c.st,'a'):bdg(c.st,'t')}</div>`).join('');}
+function rMp(){$('mpT').innerHTML=D.mp.map(m=>`<tr><td class="f5">${m.pl}</td><td class="tt f5">₹${m.r}L</td><td>${m.o.toLocaleString()}</td><td class="tm">${m.cm}</td><td>${bdg('+'+m.g+'%',m.g>25?'g':'t')}</td><td>${m.ac==='Scale'?bdg(m.ac,'t'):m.ac==='Invest'?bdg(m.ac,'p'):bdg(m.ac,'a')}</td></tr>`).join('');}
+function rSkuR(){$('skuR').innerHTML=D.sku.map((s,i)=>`<div class="fx ic g12" style="padding:6px 0;border-bottom:1px solid var(--bdr)" data-tip="${s.o} orders this month · ${s.p} · trend ${s.t}"><span class="txs tm" style="min-width:18px">#${i+1}</span><div style="flex:1"><div class="tsm">${s.n}</div><div class="txs tm">${s.o} orders · ${s.p}</div></div>${bdg(s.m+'%',s.m>75?'g':'t')}<span style="font-size:13px;color:${s.t==='↑'?'var(--green)':s.t==='↓'?'var(--coral)':'var(--tx3)'}">${s.t}</span></div>`).join('');}
+function rPen(){$('penB').innerHTML=D.pen.map(a=>`<div style="margin-bottom:10px" data-tip="${a.v}% achieved vs ${a.t}% target in ${a.a}"><div class="fx jb txs mb8" style="margin-bottom:3px"><span>${a.a} <span class="tm">· ${a.sg}</span></span><span class="tt">${a.v}% / ${a.t}%</span></div>${pb(a.v,a.t,'var(--teal)')}</div>`).join('');}
+function rVend(){$('vendCards').innerHTML=D.vend.map(v=>`<div style="padding:10px;border-radius:var(--rs);border:1px solid var(--bdr);margin-bottom:7px;background:var(--surf2);cursor:pointer;transition:background .15s" data-tip="Click to highlight · AI Score based on quality+delivery+price" onclick="this.style.background=this.style.background.includes('teal-lt')?'var(--surf2)':'var(--teal-lt)'"><div class="fx jb ic"><div><div class="f5 tsm">${v.n}</div><div class="txs tm">${v.cat} · ${v.pr} · Last: ${v.la}</div></div><div class="fx ic g8"><div style="text-align:right"><div class="f6" style="color:${v.sc>85?'var(--green)':v.sc>75?'var(--amber)':'var(--coral)'}">${v.sc}</div><div class="txs tm">AI Score</div></div>${stBdg(v.st)}</div></div></div>`).join('');}
+function rInv(){$('invL').innerHTML=D.inv.map(i=>`<div class="fx ic g12" style="padding:7px 0;border-bottom:1px solid var(--bdr)" data-tip="${i.st==='crit'?'URGENT: Below reorder point of '+i.r+'kg — order now!':'OK — reorder at '+i.r+'kg'}"><div style="flex:1"><div class="f5 tsm">${i.n}</div><div class="txs tm">${i.src}</div></div><span class="tsm" style="color:${i.st==='crit'?'var(--coral)':'var(--teal)'}">${i.s}kg</span>${i.st==='crit'?bdg('⚠ Reorder','c'):bdg('OK','g')}</div>`).join('');}
+function rLog(){$('logL').innerHTML=D.log.map(l=>`<div class="fx jb ic" style="padding:7px 0;border-bottom:1px solid var(--bdr)"><div><div class="f5 tsm">${l.n}</div><div class="txs tm">${l.u} · ${l.c}</div></div>${l.st==='Active'?bdg(l.st,'g'):bdg(l.st,'a')}</div>`).join('');}
+
+// ═══ RECIPE ═══
+let selIng=new Set();
+function rIng(){$('ingGrid').innerHTML=D.ing.map(i=>`<div class="ip" id="ip-${i.id}" onclick="togIng('${i.id}')" data-tip="${i.cat} — ${i.s} in stock. Click to select."><div class="ip-n">${i.n}</div><div class="ip-s">${i.cat} · ${i.s}</div></div>`).join('');}
+function togIng(id){const el=$('ip-'+id);if(selIng.has(id)){selIng.delete(id);el.classList.remove('sel');}else{selIng.add(id);el.classList.add('sel');}const btn=$('genBtn'),n=selIng.size;btn.disabled=n<2;btn.textContent=n<2?`Select ${2-n} more ingredient${2-n===1?'':'s'}`:`Generate Recipe from ${n} Ingredients →`;}
+function rTrends(){$('trendF').innerHTML=D.trends.map(t=>`<div class="fx ic g12" style="padding:7px 0;border-bottom:1px solid var(--bdr)" data-tip="Demand score based on ${t.src} trend signals"><span style="font-size:14px">${t.ic}</span><div style="flex:1"><div class="f5 tsm">${t.n}</div><div class="txs tm">${t.src}</div></div><div class="f6" style="color:${t.sc>85?'var(--coral)':'var(--teal)'}">${t.sc}/100</div></div>`).join('');}
+function rSugR(){$('sugR').innerHTML=D.srec.map(r=>`<div style="padding:9px;border-radius:var(--rs);border:1px solid var(--bdr);margin-bottom:7px;background:var(--surf2)"><div class="fx jb ic mb8" style="margin-bottom:3px"><span class="f5 tsm">${r.n}</span>${bdg(r.d+'/100','c')}</div><div class="txs tm mb8" style="margin-bottom:5px">${r.nt}</div><div class="fx g8 wrap">${bdg('Margin '+r.m+'%','g')}${bdg(r.p,'t')}${bdg(r.sh,'b')}</div></div>`).join('');}
+
+const RECIPE_SYS=`You are a senior food technologist for an AI-first food lab in Bangalore, India.
+Respond using ONLY XML tags exactly as shown. No JSON. No markdown. No text outside tags.
+<recipe>
+<productname>Name here</productname><tagline>One line tagline</tagline>
+<targetconsumer>Target consumer description</targetconsumer><batchsize>500g</batchsize>
+<ingredient><name>Ingredient 1</name><grams>120</grams><role>Role</role><sopnote>Roast at 160 degrees C for 4 min</sopnote></ingredient>
+<ingredient><name>Ingredient 2</name><grams>80</grams><role>Role</role><sopnote>Processing note</sopnote></ingredient>
+<step>Step 1: Sort and clean all ingredients.</step><step>Step 2: Roast base spices individually.</step>
+<step>Step 3: Cool to room temperature before blending.</step>
+<step>Step 4: Blend in ribbon blender for 15 minutes.</step>
+<step>Step 5: Sieve through 80-mesh screen. Vacuum seal in 500g pouches.</step>
+<check>Moisture below 8 percent</check><check>Colour match to reference</check>
+<margin>75 percent</margin><price>Rs. 299</price><shelflife>10 months</shelflife>
+<packaging>Packaging recommendation</packaging><marketinghook>Marketing hook text</marketinghook>
+<demandscore>88 out of 100</demandscore><channelstrategy>Channel strategy text</channelstrategy>
+</recipe>`;
+
+async function genRecipe(){
+  const btn=$('genBtn'),out=$('recOut');
+  btn.disabled=true;btn.textContent='Formulating...';
+  out.innerHTML='<div class="al"><div class="asp"></div><br>Generating 500g batch SOP...</div>';
+  const names=D.ing.filter(i=>selIng.has(i.id)).map(i=>i.n).join(', ');
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1600,system:RECIPE_SYS,messages:[{role:'user',content:'Design a 500g batch SOP using: '+names+'. Exact gram quantities summing to 500g. Roasting temps in degrees C. Target 68-82% gross margin, 8-12 month shelf life, urban Bangalore professionals. South Indian or fusion flavor profile. ONLY the XML tags.'}]})});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    const text=data.content?.find(c=>c.type==='text')?.text||'';
+    if(!text.includes('<productname>'))throw new Error('Unexpected response. Please retry.');
+    renderRec(parseXML(text));
+  }catch(e){
+    let em=e.message;if(em.includes('exceeded_limit')||em.includes('5h')){em='API rate limit reached. Please wait a few minutes and retry, or visit console.anthropic.com to upgrade your tier.';}
+    out.innerHTML=`<div class="ae">Generation failed: ${em}</div>`;
+  }
+  btn.disabled=false;btn.textContent=`Generate Recipe from ${selIng.size} Ingredients →`;
+}
+function renderRec(r){
+  const iRows=(r.ingredients||[]).map(i=>`<tr><td>${i.name}</td><td style="text-align:right;font-weight:600;color:var(--teal)">${i.quantityGrams}g</td><td class="txs tm">${i.sopNote}</td></tr>`).join('');
+  const steps=(r.sopSteps||[]).map(s=>`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(29,158,117,.12);color:var(--tx2)">${s}</div>`).join('');
+  const checks=(r.qualityChecks||[]).map(q=>bdg(q,'b')).join(' ');
+  $('recOut').innerHTML=`<div class="ar"><div class="ar-t">${r.productName}</div><div class="ar-tg">${r.tagline}</div>
+  <div class="fx g8 wrap mb12" style="margin-bottom:10px">${bdg('Margin '+r.margin,'g')}${bdg(r.price,'t')}${bdg('Shelf: '+r.shelfLife,'b')}${bdg('Demand: '+r.demandScore,'c')}</div>
+  <div class="txs f5 mb8" style="margin-bottom:5px">Target consumer</div><div class="tsm tm mb12" style="margin-bottom:9px">${r.targetConsumer}</div>
+  ${iRows?`<div class="txs f5 mb8" style="margin-bottom:5px">SOP Formulation — ${r.batchSize}</div><div class="scroll-x"><table class="sop-t mb12" style="margin-bottom:9px"><thead><tr><th>Ingredient</th><th style="text-align:right">Qty (g)</th><th>SOP Note</th></tr></thead><tbody>${iRows}</tbody></table></div>`:''}
+  ${steps?`<div class="txs f5 mb8" style="margin-bottom:5px">Production steps</div><div class="mb12" style="margin-bottom:9px">${steps}</div>`:''}
+  ${checks?`<div class="txs f5 mb8" style="margin-bottom:5px">Quality checkpoints</div><div class="mb12" style="margin-bottom:9px">${checks}</div>`:''}
+  <div class="txs f5 mb8" style="margin-bottom:5px">Marketing hook</div><div class="tsm tm mb8">${r.marketingHook}</div>
+  <div class="txs f5 mb8" style="margin-bottom:5px">Channel strategy</div><div class="tsm tm mb8">${r.channelStrategy}</div>
+  <div class="txs f5 mb8" style="margin-bottom:5px">Packaging</div><div class="tsm tm">${r.packaging}</div></div>`;
+}
+
+// ═══ PACKAGING ═══
+let pkgQ=0,pkgA={};
+const PKG_QS=[
+  {q:'What product category are you packaging?',opts:['Daily spice powder','Premium sauce/paste','Health mix/millet','Fusion/gourmet kit']},
+  {q:'Target customer segment?',opts:['Urban professional (HSR/Koramangala)','Premium foodie (Indiranagar)','Health-conscious family','Gifting/corporate']},
+  {q:'Primary sales channel?',opts:['Quick commerce (Zepto/Blinkit)','Amazon premium','D2C website','Modern retail (D-Mart/Reliance)']},
+  {q:'Preferred unboxing experience?',opts:['Minimal and functional','Premium and tactile','Eco-conscious and kraft','Bold and colorful']}
+];
+const PKG_SYS=`You are a packaging intelligence expert for a Bangalore food lab.
+Respond using ONLY XML tags as shown. No JSON. No markdown. No text outside tags.
+<packaging><packagingtype>Type</packagingtype><material>Material</material><dimensions>Dimensions</dimensions>
+<color>Color 1</color><color>Color 2</color><color>Color 3</color>
+<headline>Front headline</headline><subheadline>Subheadline</subheadline>
+<callout>Callout 1</callout><callout>Callout 2</callout><callout>Callout 3</callout>
+<qrcode>QR code suggestion</qrcode><regiontip>Regionalization tip</regiontip>
+<cost>Rs. X to Y per unit</cost><conversionlift>Plus X percent</conversionlift>
+<sustainabilityscore>X out of 100</sustainabilityscore><vendor>Vendor suggestion</vendor>
+</packaging>`;
+
+function rPkgFmt(){$('pkgFmt').innerHTML=D.pkg.map(p=>`<div style="padding:10px;border-radius:var(--rs);border:1.5px solid var(--bdr);margin-bottom:7px;cursor:pointer;background:var(--surf2);transition:all .15s" data-tip="UX: ${p.ux}/100 · Sustainability: ${p.su}/100 · Best for: ${p.bf}" onclick="this.querySelector('.pd').style.display=this.querySelector('.pd').style.display==='none'?'block':'none';this.style.borderColor=this.querySelector('.pd').style.display==='block'?'var(--teal)':'var(--bdr)';this.style.background=this.querySelector('.pd').style.display==='block'?'var(--teal-lt)':'var(--surf2)'"><div class="fx jb ic"><div><div class="f5 tsm">${p.n}</div><div class="txs tm">${p.tp} · ${p.c} · ${p.sh}</div></div><span class="f6 tt tsm">${p.li}</span></div><div class="pd" style="display:none;margin-top:8px;padding-top:8px;border-top:1px solid var(--bdr)"><div class="txs">UX: <strong>${p.ux}/100</strong> · Sustainability: <strong>${p.su}/100</strong></div><div class="txs tm mt8" style="margin-top:5px">Best for: ${p.bf}</div></div></div>`).join('');}
+function rSurvI(){$('survI').innerHTML=D.surv.map(s=>`<div style="padding:7px 9px;border-radius:var(--rs);margin-bottom:5px;border-left:3px solid ${s.im==='high'?'var(--coral)':'var(--amber)'};background:var(--surf2)" data-tip="${s.im==='high'?'High impact — prioritize this insight':'Medium impact — implement when possible'}"><div class="tsm mb8" style="margin-bottom:3px">${s.t}</div><div class="fx g8">${bdg(s.c,'b')}${s.im==='high'?bdg('High impact','c'):bdg('Medium impact','a')}</div></div>`).join('');}
+function initPkgGen(){pkgQ=0;pkgA={};rPkgSurv();}
+function rPkgSurv(){
+  const dots=PKG_QS.map((_,i)=>`<div class="sd ${i<pkgQ?'done':''}"></div>`).join('');
+  const opts=PKG_QS[pkgQ].opts.map(o=>`<button class="so" onclick="pkgAns(this.textContent)">${o}</button>`).join('');
+  $('pkgGen').innerHTML=`<div class="sp">${dots}</div><div class="f5 mb16" style="margin-bottom:12px">${PKG_QS[pkgQ].q}</div>${opts}`;
+}
+function pkgAns(ans){pkgA[pkgQ]=ans;if(pkgQ<PKG_QS.length-1){pkgQ++;rPkgSurv();}else{genPkg();}}
+async function genPkg(){
+  $('pkgGen').innerHTML='<div class="al"><div class="asp"></div><br>Designing packaging strategy...</div>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:PKG_SYS,messages:[{role:'user',content:'Design packaging for: Product: '+pkgA[0]+'. Customer: '+pkgA[1]+'. Channel: '+pkgA[2]+'. Experience: '+pkgA[3]+'. Bangalore urban market, FSSAI compliance, maximize shelf conversion. ONLY the XML tags.'}]})});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    const text=data.content?.find(c=>c.type==='text')?.text||'';
+    if(!text.includes('<packagingtype>'))throw new Error('Unexpected response. Please retry.');
+    renderPkgRes(parsePkgXML(text));
+  }catch(e){
+    let em=e.message;if(em.includes('exceeded_limit')||em.includes('5h')){em='API rate limit reached. Please wait and retry, or upgrade at console.anthropic.com.';}
+    $('pkgGen').innerHTML=`<div class="ae">Failed: ${em}</div><button class="btn btn-s bsm mt12" style="margin-top:10px" onclick="initPkgGen()">Try again</button>`;
+  }
+}
+function renderPkgRes(r){
+  const couts=(r.frontLabel?.keyCallouts||[]).map(c=>`<div style="font-size:11px;padding:3px 0;border-bottom:1px solid rgba(29,158,117,.13)">✓ ${c}</div>`).join('');
+  const pal=(r.colorPalette||[]).map(c=>`<span style="padding:2px 8px;border-radius:var(--rs);background:var(--surf2);font-size:11px;border:1px solid var(--bdr)">${c}</span>`).join(' ');
+  $('pkgGen').innerHTML=`<div><div class="fx jb ic mb8" style="margin-bottom:7px"><div class="f5">${r.packagingType}</div><button class="btn btn-s bsm" onclick="initPkgGen()">Start over ↺</button></div>
+  <div class="txs tm mb12" style="margin-bottom:9px">${r.material} · ${r.dimensions}</div>
+  <div class="fx g8 wrap mb12" style="margin-bottom:9px">${bdg(r.estimatedCost,'t')}${bdg(r.conversionLiftEstimate,'g')}${bdg('Sustainability '+r.sustainabilityScore,'b')}</div>
+  <div style="background:var(--surf2);border-radius:var(--rs);padding:9px 12px;margin-bottom:9px"><div class="txs f5 mb8" style="margin-bottom:5px">Front label strategy</div><div class="f5 tt mb8" style="margin-bottom:3px">${r.frontLabel?.headline}</div><div class="txs tm mb8" style="margin-bottom:7px">${r.frontLabel?.subheadline}</div>${couts}</div>
+  ${pal?`<div class="mb8" style="margin-bottom:7px"><div class="txs f5 mb8" style="margin-bottom:3px">Color palette</div><div class="fx g8 wrap">${pal}</div></div>`:''}
+  <div class="txs mb8" style="margin-bottom:3px"><strong>QR code:</strong> ${r.qrCodeSuggestion}</div>
+  <div class="txs mb8" style="margin-bottom:3px"><strong>Regional tip:</strong> ${r.regionalizationTip}</div>
+  <div class="txs"><strong>Vendor:</strong> ${r.vendorSuggestion}</div></div>`;
+  const key=($('oaiKey')||{}).value||'';
+  if(key.startsWith('sk-'))genPkgImage(r,key);
+  else $('pkgImg').innerHTML='<div style="padding:10px 12px;border-radius:var(--rs);background:var(--surf2);border:1px dashed var(--bdr);font-size:11px;color:var(--tx3);text-align:center" data-tip="Enter your OpenAI sk- key above to enable DALL-E 3 image generation">Enter OpenAI API key above to generate a downloadable packaging visual (DALL-E 3)</div>';
+}
+async function genPkgImage(r,key){
+  const imgDiv=$('pkgImg');
+  imgDiv.innerHTML='<div class="al" style="border:1px solid var(--bdr);border-radius:var(--r);padding:20px"><div class="asp"></div><br>Generating packaging visual with DALL-E 3...<br><span class="txs tm">Takes 10–20 seconds</span></div>';
+  const colors=(r.colorPalette||[]).slice(0,3).join(', ')||'teal green and warm white';
+  const prompt=`Professional food product packaging design photograph, studio lighting, white background. ${r.packagingType||'stand-up pouch'} for Indian premium ${pkgA[0]||'spice blend'}. Material: ${r.material||'matte foil'}. Color palette: ${colors}. Front label: "${r.frontLabel?.headline||'Premium Blend'}" headline, "${r.frontLabel?.subheadline||'Ready to Cook'}" subheadline, "${(r.frontLabel?.keyCallouts||[]).slice(0,2).join(' | ')||'100% Natural'}" callouts. South Indian premium food brand. Modern clean typography. Photorealistic 3D render, high resolution product photography. FSSAI logo placeholder. Made in Bangalore label. Single pack centered on white background.`;
+  try{
+    const res=await fetch('https://api.openai.com/v1/images/generations',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},body:JSON.stringify({model:'dall-e-3',prompt,n:1,size:'1024x1024',quality:'standard',response_format:'b64_json'})});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'OpenAI error');
+    const src='data:image/png;base64,'+data.data[0].b64_json;
+    imgDiv.innerHTML=`<div style="border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden"><div style="padding:9px 12px;background:var(--surf2);border-bottom:1px solid var(--bdr);display:flex;justify-content:space-between;align-items:center"><div><div class="txs f5">DALL-E 3 Packaging Visual</div><div class="txs tm">${r.packagingType} · ${r.material}</div></div><a download="packaging-${Date.now()}.png" href="${src}" class="btn btn-p bsm" data-tip="Save the PNG to your device">⬇ Download PNG</a></div><img src="${src}" style="width:100%;display:block;max-height:420px;object-fit:contain;background:#fff" alt="AI packaging design"></div>`;
+  }catch(e){imgDiv.innerHTML=`<div class="ae"><strong>Image failed:</strong> ${e.message}<br><span class="txs">Check your OpenAI API key and ensure DALL-E 3 access is enabled on your account.</span></div>`;}
+}
+
+// ═══ OPERATIONS ═══
+function rLoc(){$('locC').innerHTML=D.loc.map(l=>`<div style="padding:9px;border-radius:var(--rs);margin-bottom:7px;border:${l.st==='rec'?'1.5px solid var(--teal)':'1px solid var(--bdr)'};background:${l.st==='rec'?'var(--teal-lt)':'var(--surf2)'}" data-tip="${l.p}"><div class="fx jb ic"><div class="f5 tsm">${l.n}</div><div class="fx ic g8"><span class="f6" style="color:${l.sc>85?'var(--green)':'var(--amber)'}">${l.sc}/100</span>${l.st==='rec'?bdg('Recommended','t'):''}</div></div><div class="txs tm mt8" style="margin-top:3px">${l.r} · ${l.p}</div></div>`).join('');}
+function rEq(){$('eqL').innerHTML=D.eq.map(e=>`<div class="fx ic g12" style="padding:7px 0;border-bottom:1px solid var(--bdr)" data-tip="${e.ow} · ${e.en} power · Maintenance: ${e.m}"><div style="flex:1"><div class="f5 tsm">${e.n}</div><div class="txs tm">${e.c} · ${e.en}</div></div>${e.ow==='Owned'?bdg('Owned','t'):bdg('Leased','b')}${mntBdg(e.m)}</div>`).join('');}
+function rEn(){$('enB').innerHTML=D.en.map(e=>`<div style="margin-bottom:12px" data-tip="Current: ${e.u}% · Target: ${e.t}% · Status: ${e.st}"><div class="fx jb tsm mb8" style="margin-bottom:3px"><span>${e.s}</span><span style="color:${e.c}">${e.u}% · ${e.st}</span></div>${pb(e.u,100,e.c)}<div class="txs tm mt8" style="margin-top:2px">Target: ${e.t}%</div></div>`).join('');}
+function rFac(){$('facZ').innerHTML=`<div class="ga">${D.zones.map(z=>`<div style="padding:10px;border-radius:var(--rs);background:${z.bg};border-left:3px solid ${z.br}"><div class="f5 tsm">${z.n}</div><div class="txs tm mt8" style="margin:3px 0">${z.a}</div><div class="txs tm">${z.f}</div></div>`).join('')}</div><div class="txs tm mt12" style="margin-top:9px">Total: 1200–1500 sq.ft · Bommasandra · Est. rent ₹42k–68k/month</div>`;}
+
+// ═══ CONTACTS ═══
+let cFlt='all';
+function fltC(f){cFlt=f;rContacts();}
+function rContacts(){
+  const fl=cFlt==='all'?D.contacts:D.contacts.filter(c=>c.tp===cFlt);
+  $('contCards').innerHTML=fl.map(c=>`<div class="cc" id="cc-${c.id}" onclick="togCC('${c.id}')"><div class="ch"><div style="flex:1"><div class="f5">${c.n}</div><div class="txs tm mt8" style="margin-top:2px">${c.cat}</div><div class="txs tm" style="font-style:italic;margin-top:3px">${c.tg}</div></div>${impBdg(c.imp)}</div>
+  <div class="cb"><div class="cg"><span class="cl">Phone</span><span class="cv tbl">${c.ph}</span>${c.tf?`<span class="cl">Toll-free</span><span class="cv tt">${c.tf}</span>`:''}<span class="cl">Email</span><span class="cv"><a href="mailto:${c.em}">${c.em}</a></span><span class="cl">Website</span><span class="cv"><a href="${c.wb}" target="_blank">${c.wb.replace('https://','')}</a></span><span class="cl">Address</span><span class="cv tm">${c.ad}</span></div>
+  ${(c.ex||[]).length?`<div class="mb12" style="margin-bottom:9px"><div class="txs f5 mb8" style="margin-bottom:3px">Additional locations</div>${c.ex.map(e=>`<div class="txs tm" style="padding:2px 0;border-bottom:1px solid var(--bdr)">${e}</div>`).join('')}</div>`:''}
+  <div class="mb12" style="margin-bottom:9px"><div class="txs f5 mb8" style="margin-bottom:3px">Key contacts</div>${c.cts.map(k=>`<div class="fx g12 txs" style="padding:3px 0;border-bottom:1px solid var(--bdr)"><span class="tm" style="min-width:110px">${k.r}</span><span>${k.nm}</span><span class="tt" style="margin-left:auto">${k.em}</span></div>`).join('')}</div>
+  <div class="mb12" style="margin-bottom:9px"><div class="txs f5 mb8" style="margin-bottom:3px">Services</div><div class="fx g8 wrap">${c.sv.map(s=>bdg(s,'b')).join('')}</div></div>
+  <div class="g2 mb12" style="margin-bottom:9px"><div style="background:var(--surf2);border-radius:var(--rs);padding:7px 10px"><div class="txs tm">Contract type</div><div class="f5 tsm mt8" style="margin-top:2px">${c.ctr}</div></div><div style="background:var(--surf2);border-radius:var(--rs);padding:7px 10px"><div class="txs tm">Estimated cost</div><div class="f5 tsm tt mt8" style="margin-top:2px">${c.co}</div></div></div>
+  <div class="aibox"><div class="aibox-t">⚡ AI Partnership Note</div><p>${c.nt}</p></div></div></div>`).join('');
+  $('contT').innerHTML=D.contacts.map(c=>`<tr><td class="f5">${c.n.split(' ').slice(0,2).join(' ')}</td><td class="tm">${c.cat}</td><td class="tbl">${c.ph}</td><td class="tt">${c.em}</td><td>${impBdg(c.imp)}</td></tr>`).join('');
+}
+function togCC(id){$('cc-'+id).classList.toggle('open');}
+
+// ═══ VENDOR DISCOVERY ═══
+let vPL=[],aiCache={};
+function fltV(){rVCats($('vSearch').value.toLowerCase());}
+function rVCats(f=''){
+  const cats=f?D.vCats.filter(c=>c.n.toLowerCase().includes(f)||c.src.toLowerCase().includes(f)):D.vCats;
+  $('vCats').innerHTML=cats.map(c=>`<div class="vc ${c.urg==='critical'?'crit':''}" id="vc-${c.id}">
+  <div class="vh" onclick="togVC('${c.id}')"><div style="flex:1"><div class="f5 tsm">${c.n}</div><div class="txs tm mt8" style="margin-top:2px">${c.q} · ${c.bu} · ${c.src}</div></div>${urgBdg(c.urg)}</div>
+  <div class="vb" id="vb-${c.id}"><div class="txs tm mb12" style="margin-bottom:9px">${c.nt}</div>
+  <div class="fx g8 wrap mb12" style="margin-bottom:9px">
+    <a href="https://www.indiamart.com/search.mp?ss=${encodeURIComponent(c.im)}" target="_blank" class="btn btn-p bsm" data-tip="Search verified registered suppliers on IndiaMART">Search IndiaMART ↗</a>
+    <a href="https://www.tradeindia.com/search/?search=${encodeURIComponent(c.ti)}" target="_blank" class="btn btn-b bsm" data-tip="Search backup suppliers on TradeIndia">Search TradeIndia ↗</a>
+    <button class="btn btn-s bsm" id="plb-${c.id}" onclick="addPL('${c.id}')" data-tip="Track this supplier in your pipeline CRM">${vPL.find(p=>p.cid===c.id)?'✓ In Pipeline':'+ Add to Pipeline'}</button>
+  </div>
+  <button class="btn btn-v bsm wf mb12" style="margin-bottom:9px;width:100%" onclick="genOut('${c.id}')">⚡ Generate AI Call Script + WhatsApp Opener →</button>
+  <div id="oa-${c.id}"></div></div></div>`).join('');
+}
+function togVC(id){$('vc-'+id).classList.toggle('open');}
+
+const OUT_SYS=`You are a procurement intelligence expert for a food startup in Bangalore, India.
+Respond using ONLY XML tags as shown. No JSON. No markdown. No text outside tags.
+<outreach><callscript>Phone call opener under 60 words</callscript><whatsapp>WhatsApp opener under 40 words</whatsapp>
+<question>Q1</question><question>Q2</question><question>Q3</question><question>Q4</question>
+<redflag>Red flag 1</redflag><redflag>Red flag 2</redflag><redflag>Red flag 3</redflag>
+<tip>Tip 1</tip><tip>Tip 2</tip>
+<searchterm>Term 1</searchterm><searchterm>Term 2</searchterm><searchterm>Term 3</searchterm>
+</outreach>`;
+
+async function genOut(id){
+  const cat=D.vCats.find(c=>c.id===id),el=$('oa-'+id);
+  if(aiCache[id]){renderOut(id,aiCache[id]);return;}
+  el.innerHTML='<div class="al"><div class="asp"></div><br>Generating procurement intelligence...</div>';
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:900,system:OUT_SYS,messages:[{role:'user',content:'Procurement outreach for: '+cat.n+'. Target: '+cat.q+'. Budget: '+cat.bu+'. Source: '+cat.src+'. Notes: '+cat.nt+'. ONLY the XML tags.'}]})});
+    const data=await res.json();
+    if(data.error)throw new Error(data.error.message||'API error');
+    const text=data.content?.find(c=>c.type==='text')?.text||'';
+    if(!text.includes('<callscript>'))throw new Error('Unexpected response. Please retry.');
+    const r=parseOutXML(text);aiCache[id]=r;renderOut(id,r);
+  }catch(e){
+    let em=e.message;if(em.includes('exceeded_limit')||em.includes('5h')){em='Rate limit reached. Please wait and retry.';}
+    el.innerHTML=`<div class="ae">AI error: ${em}</div>`;
+  }
+}
+function renderOut(id,r){
+  $('oa-'+id).innerHTML=`<div style="background:var(--purple-lt);border-radius:var(--rs);padding:10px 12px;border-left:3px solid var(--purple)">
+  <div class="txs f5 mb8" style="color:var(--purple);margin-bottom:7px;text-transform:uppercase;letter-spacing:.4px">AI Procurement Intelligence</div>
+  <div class="txs f5 mb8" style="margin-bottom:3px">Call script</div><div style="font-size:11px;color:var(--tx2);background:white;padding:5px 9px;border-radius:var(--rs);margin-bottom:9px">"${r.outreachScript}"</div>
+  <div class="txs f5 mb8" style="margin-bottom:3px">WhatsApp opener</div><div style="font-size:11px;color:var(--tx2);background:white;padding:5px 9px;border-radius:var(--rs);margin-bottom:9px">"${r.whatsappOpener}"</div>
+  <div class="g2" style="gap:10px">
+    <div><div class="txs f5 mb8" style="margin-bottom:3px">Questions to ask</div>${(r.keyQuestionsToAsk||[]).map(q=>`<div class="txs tm" style="padding:2px 0">• ${q}</div>`).join('')}</div>
+    <div><div class="txs f5 mb8" style="margin-bottom:3px">Red flags</div>${(r.redFlags||[]).map(rf=>`<div class="txs tc" style="padding:2px 0">⚠ ${rf}</div>`).join('')}<div class="txs f5 mb8 mt12" style="margin:7px 0 3px">Negotiation tips</div>${(r.negotiationTips||[]).map(t=>`<div class="txs tt" style="padding:2px 0">✓ ${t}</div>`).join('')}</div>
+  </div>
+  <div class="mt12" style="margin-top:9px"><div class="txs f5 mb8" style="margin-bottom:3px">Alternative search terms</div>
+  <div class="fx g8 wrap">${(r.alternativeSearchTerms||[]).map(t=>`<a href="https://www.indiamart.com/search.mp?ss=${encodeURIComponent(t)}" target="_blank" style="font-size:10px;padding:2px 7px;background:white;color:var(--teal);border-radius:var(--rs);border:1px solid var(--teal);text-decoration:none" data-tip="Search IndiaMART: ${t}">${t} ↗</a>`).join('')}</div>
+  </div></div>`;
+}
+function addPL(cid){
+  if(vPL.find(p=>p.cid===cid))return;
+  const cat=D.vCats.find(c=>c.id===cid);
+  vPL.unshift({id:Date.now(),cid,cn:cat.n,company:'',contact:'',phone:'',email:'',city:cat.src.split(',')[0],status:'Not contacted',price:'',moq:'',leadTime:'',notes:'',added:new Date().toLocaleDateString('en-IN'),urg:cat.urg,editing:false});
+  $('plCnt').textContent=vPL.length;
+  const b=$('plb-'+cid);if(b)b.textContent='✓ In Pipeline';
+  renderPL();
+}
+function renderPL(){
+  const f=$('plFlt').value,list=f==='all'?vPL:vPL.filter(p=>p.status===f);
+  $('plCnt').textContent=vPL.length;
+  const sc={'Not contacted':'z','Contacted':'b','Sample requested':'a','Sample received':'p','Negotiating':'c','Approved':'g','Rejected':'c'};
+  if(!list.length){$('plEntries').innerHTML='<div style="padding:24px;text-align:center;color:var(--tx3);font-size:12px;border:1px dashed var(--bdr);border-radius:var(--r)">No entries for this filter</div>';$('plSum').innerHTML='';return;}
+  $('plEntries').innerHTML=list.map(e=>`<div class="pe ${e.urg==='critical'?'crit':''}" id="pe-${e.id}">
+  <div class="fx jb ic mb8" style="margin-bottom:7px"><div><div class="f5 tsm">${e.cn}</div><div class="txs tm">Added ${e.added}</div></div>
+  <div class="fx g8 ic">
+    <select onchange="updPL(${e.id},'status',this.value)" style="font-size:10px;padding:2px 7px;width:auto;border-radius:20px">${['Not contacted','Contacted','Sample requested','Sample received','Negotiating','Approved','Rejected'].map(s=>`<option ${e.status===s?'selected':''}>${s}</option>`).join('')}</select>
+    <button onclick="remPL(${e.id})" style="font-size:11px;color:var(--coral);background:none;border:none;cursor:pointer" data-tip="Remove from pipeline">✕</button>
+  </div></div>
+  ${e.editing?`<div class="g2" style="gap:5px;margin-bottom:7px">
+    <input placeholder="Company name" value="${e.company}" onchange="updPL(${e.id},'company',this.value)">
+    <input placeholder="Contact person" value="${e.contact}" onchange="updPL(${e.id},'contact',this.value)">
+    <input placeholder="Phone" value="${e.phone}" onchange="updPL(${e.id},'phone',this.value)">
+    <input placeholder="Email" value="${e.email}" onchange="updPL(${e.id},'email',this.value)">
+    <input placeholder="Price quoted" value="${e.price}" onchange="updPL(${e.id},'price',this.value)">
+    <input placeholder="MOQ" value="${e.moq}" onchange="updPL(${e.id},'moq',this.value)">
+    <input placeholder="Lead time" value="${e.leadTime}" onchange="updPL(${e.id},'leadTime',this.value)">
+    <input placeholder="City" value="${e.city}" onchange="updPL(${e.id},'city',this.value)">
+  </div><input placeholder="Notes" value="${e.notes}" onchange="updPL(${e.id},'notes',this.value)" style="width:100%;margin-bottom:7px">
+  <button class="btn btn-p bsm" onclick="saveEd(${e.id})">Save</button>`
+  :`<div style="font-size:11px;margin-bottom:5px">${e.company?`<div class="f5">${e.company}${e.city?' · '+e.city:''}</div>`:''}${e.contact?`<div class="tm">Contact: ${e.contact}</div>`:''}${e.phone?`<div class="tbl">✆ ${e.phone}</div>`:''}${e.email?`<div class="tt">✉ ${e.email}</div>`:''}${e.price?`<div class="tm">Quoted: ${e.price} · MOQ: ${e.moq} · Lead: ${e.leadTime}</div>`:''}${e.notes?`<div style="color:var(--tx3);font-style:italic">${e.notes}</div>`:''}${!e.company&&!e.phone?'<div class="txs tm">No details yet — click Edit to add supplier info</div>':''}</div>
+  <button class="btn btn-s bsm" onclick="startEd(${e.id})" data-tip="Add company, contact, price, and MOQ details">Edit details</button>`}
+  </div>`).join('');
+  const counts=vPL.reduce((a,p)=>{a[p.status]=(a[p.status]||0)+1;return a},{});
+  $('plSum').innerHTML=`<div style="margin-top:10px;padding:9px 12px;background:var(--surf2);border-radius:var(--rs)"><div class="txs f5 mb8" style="margin-bottom:5px">Pipeline summary</div><div class="fx g8 wrap">${Object.entries(counts).map(([s,n])=>bdg(s+': '+n,sc[s]||'z')).join('')}</div></div>`;
+}
+function updPL(id,f,v){const e=vPL.find(p=>p.id===id);if(e)e[f]=v;if(f==='status')renderPL();}
+function startEd(id){const e=vPL.find(p=>p.id===id);if(e){e.editing=true;renderPL();}}
+function saveEd(id){const e=vPL.find(p=>p.id===id);if(e){e.editing=false;renderPL();}}
+function remPL(id){vPL=vPL.filter(p=>p.id!==id);renderPL();}
+
+// ═══════════════════════════════════════════════════════════
+// CRM — GOOGLE SHEETS INTEGRATION
+// ═══════════════════════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════
+// GOOGLE OAUTH 2.0 + SHEETS READ/WRITE
+// Client ID: 721459623888-jhd458hqcimbne9b2cmuenjak05kplkf.apps.googleusercontent.com
+// Sheet: QSR Economics (12ryf9S5YJHLUwgv-mMyGY7zzy0M6DF5bUX48THvj1tE)
+// ═══════════════════════════════════════════════════════════
+const GS_CLIENT_ID = '721459623888-jhd458hqcimbne9b2cmuenjak05kplkf.apps.googleusercontent.com';
+const GS_SHEET_ID  = '12ryf9S5YJHLUwgv-mMyGY7zzy0M6DF5bUX48THvj1tE';
+const GS_SCOPE     = 'https://www.googleapis.com/auth/spreadsheets';
+const GS_DISCOVERY = 'https://sheets.googleapis.com/$discovery/rest?version=v4';
+
+let gsConnected=false, gsToken=null, gsTokenClient=null;
+let gsData={leads:[],orders:[],vendors:[],inventory:[]};
+
+// ── Load Google Identity Services + GAPI ──
+function gsLoadScripts(){
+  // Load GIS (token client)
+  const gis=document.createElement('script');
+  gis.src='https://accounts.google.com/gsi/client';
+  gis.onload=()=>gsInitTokenClient();
+  document.head.appendChild(gis);
+
+  // Load GAPI for Sheets
+  const gapi=document.createElement('script');
+  gapi.src='https://apis.google.com/js/api.js';
+  gapi.onload=()=>{
+    window.gapi.load('client',async()=>{
+      await window.gapi.client.init({discoveryDocs:[GS_DISCOVERY]});
+    });
+  };
+  document.head.appendChild(gapi);
+}
+
+function gsInitTokenClient(){
+  if(!window.google?.accounts?.oauth2) return;
+  gsTokenClient = window.google.accounts.oauth2.initTokenClient({
+    client_id: GS_CLIENT_ID,
+    scope: GS_SCOPE,
+    callback: async(resp) => {
+      if(resp.error){
+        gsShowError('Sign-in failed: '+resp.error);
+        return;
+      }
+      gsToken = resp.access_token;
+      // Set token on gapi client
+      if(window.gapi?.client) window.gapi.client.setToken({access_token:gsToken});
+      await gsOnSignedIn(resp);
+    }
+  });
+}
+
+function gsSignIn(){
+  const err=$('gsError');if(err)err.style.display='none';
+  if(!window.google?.accounts?.oauth2){
+    // Scripts not loaded yet — try loading then signing in
+    gsLoadScripts();
+    setTimeout(()=>{if(gsTokenClient)gsTokenClient.requestAccessToken({prompt:'consent'});else gsShowError('Google Sign-In failed to load. Try refreshing the page.');},2000);
+    return;
+  }
+  if(!gsTokenClient) gsInitTokenClient();
+  gsTokenClient.requestAccessToken({prompt:'consent'});
+}
+
+function gsSignOut(){
+  if(gsToken) window.google?.accounts?.oauth2?.revoke(gsToken,()=>{});
+  gsToken=null;gsConnected=false;
+  $('gsStatus').className='bdg bz';$('gsStatus').textContent='Not connected';
+  $('gsSignInBtn').style.display='';
+  $('gsSignOutBtn').style.display='none';
+  $('gsSyncBtn').style.display='none';
+  $('gsUserInfo').style.display='none';
+  HealBot.toast('Signed out from Google Sheets');
+}
+
+async function gsOnSignedIn(tokenResp){
+  $('gsStatus').className='bdg ba';$('gsStatus').textContent='Loading...';
+  try{
+    // Get user info
+    const uRes=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{
+      headers:{Authorization:'Bearer '+gsToken}
+    });
+    const uData=await uRes.json();
+    $('gsUserName').textContent='✓ Signed in as '+uData.name;
+    $('gsUserEmail').textContent=uData.email;
+    $('gsUserInfo').style.display='block';
+    $('gsSignInBtn').style.display='none';
+    $('gsSignOutBtn').style.display='';
+    $('gsSyncBtn').style.display='';
+    gsConnected=true;
+    await gsLoadAllTabs();
+    HealBot.toast('Google Sheets connected — QSR Economics loaded ✓');
+  }catch(e){
+    gsShowError('Sign-in succeeded but loading data failed: '+e.message);
+  }
+}
+
+async function gsLoadAllTabs(){
+  $('gsStatus').className='bdg ba';$('gsStatus').textContent='Syncing...';
+  const tabs=['Leads','Orders','Vendors','Inventory'];
+  let loaded=0;
+  for(const tab of tabs){
+    try{
+      const res=await fetch(
+        `https://sheets.googleapis.com/v4/spreadsheets/${GS_SHEET_ID}/values/${encodeURIComponent(tab)}`,
+        {headers:{Authorization:'Bearer '+gsToken}}
+      );
+      const data=await res.json();
+      if(data.error){
+        // Tab might not exist yet — skip gracefully
+        console.warn(`Tab "${tab}" not found:`,data.error.message);
+        continue;
+      }
+      if(data.values&&data.values.length>1){
+        const headers=data.values[0];
+        gsData[tab.toLowerCase()]=data.values.slice(1).map(row=>{
+          const obj={};
+          headers.forEach((h,i)=>{obj[h.toLowerCase().replace(/ +/g,'_')]=row[i]||'';});
+          return obj;
+        });
+        loaded++;
+      }
+    }catch(e){console.warn('Tab load error:',tab,e);}
+  }
+  $('gsStatus').className='bdg bg';
+  $('gsStatus').textContent=`Connected ✓ (${loaded} tabs)`;
+  renderCRMData();
+  if(loaded===0) gsShowError('Sheet connected but no data tabs found. Create tabs: Leads, Orders, Vendors, Inventory with headers in row 1.');
+}
+
+async function gsSync(){
+  if(!gsToken){HealBot.toast('Sign in with Google first to sync','warn');return;}
+  await gsLoadAllTabs();
+  HealBot.toast('CRM synced from QSR Economics sheet ✓');
+}
+
+// ── WRITE to Google Sheet (append row) ──
+async function gsAppendRow(tabName, rowValues){
+  if(!gsToken) throw new Error('Not signed in — connect Google Sheets first');
+  const range=`${tabName}!A1`;
+  const res=await fetch(
+    `https://sheets.googleapis.com/v4/spreadsheets/${GS_SHEET_ID}/values/${encodeURIComponent(range)}:append?valueInputOption=USER_ENTERED&insertDataOption=INSERT_ROWS`,
+    {
+      method:'POST',
+      headers:{Authorization:'Bearer '+gsToken,'Content-Type':'application/json'},
+      body:JSON.stringify({values:[rowValues]})
+    }
+  );
+  const data=await res.json();
+  if(data.error) throw new Error(data.error.message);
+  return data;
+}
+
+function gsShowError(msg){
+  const el=$('gsError');
+  if(el){el.textContent=msg;el.style.display='block';}
+  HealBot.toast(msg.slice(0,80),'warn');
+}
+
+function gsLoadDemo(){
+  gsData.leads=D.crmLeads;gsData.orders=D.crmOrders;
+  gsData.vendors=D.crmVendors;gsData.inventory=D.crmInventory;
+  $('gsStatus').className='bdg bg';$('gsStatus').textContent='Demo Data ✓';
+  renderCRMData();
+  HealBot.toast('Demo CRM data loaded — sign in with Google for live sync');
+}
+
+function gsValidate(){} // kept for compat — no longer used
+
+function renderCRMData(){
+  const leads=gsData.leads||[],orders=gsData.orders||[],vendors=gsData.vendors||[],inventory=gsData.inventory||[];
+  $('leadCnt').textContent=leads.length;$('orderCnt').textContent=orders.length;
+  $('vendCrmCnt').textContent=vendors.length;$('invCnt').textContent=inventory.length;
+  $('crmStats').innerHTML=[
+    {label:'Total Leads',val:leads.length,c:'ba',tip:'All leads in CRM pipeline'},
+    {label:'Hot Leads',val:leads.filter(l=>(l.status||l.Status||'').toLowerCase()==='hot').length,c:'bc',tip:'Leads marked Hot — prioritize these'},
+    {label:'Open Orders',val:orders.filter(o=>{const s=(o.status||o.Status||'').toLowerCase();return s!=='fulfilled'&&s!=='returned';}).length,c:'bt',tip:'Orders not yet fulfilled'},
+    {label:'Critical Stock',val:inventory.filter(i=>(i.status||i.Status||'').toUpperCase()==='CRITICAL').length,c:'bc',tip:'Ingredients below reorder threshold'}
+  ].map(s=>`<div class="crm-stat" data-tip="${s.tip}"><div style="flex:1"><div class="txs tm">${s.label}</div><div class="f6 tsm">${s.val}</div></div><span class="bdg b${s.c}">${s.val}</span></div>`).join('');
+
+  const mapRow=(row,keyMap)=>{const out={};keyMap.forEach(([k,aliases])=>{for(const a of aliases){const v=row[a]||row[a.replace(/_/g,' ')]||row[a.charAt(0).toUpperCase()+a.slice(1)];if(v!==undefined){out[k]=v;break;}}if(!out[k])out[k]='—';});return out;};
+
+  $('crmLeadsBody').innerHTML=leads.length?leads.map(l=>{const r=mapRow(l,[['name',['name','Name']],['company',['company','Company']],['channel',['channel','Channel']],['status',['status','Status']],['value',['value','Value']],['last',['last_contact','Last Contact']]]);return`<tr><td class="f5">${r.name}</td><td class="tm">${r.company}</td><td>${bdg(r.channel,'b')}</td><td>${statusBdgCRM(r.status)}</td><td class="tt f5">${r.value}</td><td class="txs tm">${r.last}</td></tr>`;}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--tx3)">No leads — click "Use Demo Data" or connect Google Sheets</td></tr>`;
+  $('crmOrdersBody').innerHTML=orders.length?orders.map(o=>{const r=mapRow(o,[['id',['order_id','Order ID']],['cust',['customer','Customer']],['sku',['sku','SKU']],['pl',['platform','Platform']],['val',['value','Value']],['st',['status','Status']],['dt',['date','Date']]]);return`<tr><td class="f5 tt">${r.id}</td><td>${r.cust}</td><td class="txs tm">${r.sku}</td><td>${bdg(r.pl,'b')}</td><td class="f5">${r.val}</td><td>${statusBdgCRM(r.st)}</td><td class="txs tm">${r.dt}</td></tr>`;}).join(''):`<tr><td colspan="7" style="text-align:center;color:var(--tx3)">No orders data</td></tr>`;
+  $('crmVendorsBody').innerHTML=vendors.length?vendors.map(v=>{const r=mapRow(v,[['n',['vendor','Vendor']],['cat',['category','Category']],['ct',['contact','Contact']],['rt',['rating','Rating']],['lo',['last_order','Last Order']],['st',['status','Status']]]);return`<tr><td class="f5">${r.n}</td><td>${bdg(r.cat,'b')}</td><td class="tsm">${r.ct}</td><td class="f5 ta">${r.rt} ★</td><td class="txs tm">${r.lo}</td><td>${statusBdgCRM(r.st)}</td></tr>`;}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--tx3)">No vendor data</td></tr>`;
+  $('crmInventoryBody').innerHTML=inventory.length?inventory.map(i=>{const r=mapRow(i,[['ing',['ingredient','Ingredient']],['s',['stock_kg','Stock kg']],['r',['reorder_at_kg','Reorder at kg']],['st',['status','Status']],['sup',['supplier','Supplier']],['upd',['last_updated','Last Updated']]]);return`<tr><td class="f5">${r.ing}</td><td class="f5" style="color:${(r.st||'').toUpperCase()==='CRITICAL'?'var(--coral)':'var(--teal)'}">${r.s}</td><td class="txs tm">${r.r}</td><td>${statusBdgCRM(r.st)}</td><td class="txs tm">${r.sup}</td><td class="txs tm">${r.upd}</td></tr>`;}).join(''):`<tr><td colspan="6" style="text-align:center;color:var(--tx3)">No inventory data</td></tr>`;
+}
+
+let currentCrmTab='leads';
+function showCrmTab(tab){
+  currentCrmTab=tab;
+  document.querySelectorAll('.crm-section').forEach(s=>s.style.display='none');
+  const sec=$('crm-'+tab);if(sec)sec.style.display='block';
+  document.querySelectorAll('.crm-tab').forEach(b=>b.classList.remove('active'));
+  const idx=['leads','orders','vendors','inventory','add'].indexOf(tab);
+  document.querySelectorAll('.crm-tab')[idx]?.classList.add('active');
+  if(tab==='add')renderAddForm();
+}
+function crmFilter(){
+  const q=$('crmSearch').value.toLowerCase();
+  const fl=(gsData.leads||[]).filter(l=>!q||Object.values(l).join(' ').toLowerCase().includes(q));
+  const mapRow=(row,keyMap)=>{const out={};keyMap.forEach(([k,aliases])=>{for(const a of aliases){const v=row[a]||row[a.replace(/_/g,' ')]||row[a.charAt(0).toUpperCase()+a.slice(1)];if(v!==undefined){out[k]=v;break;}}if(!out[k])out[k]='—';});return out;};
+  $('crmLeadsBody').innerHTML=fl.map(l=>{const r=mapRow(l,[['name',['name','Name']],['company',['company','Company']],['channel',['channel','Channel']],['status',['status','Status']],['value',['value','Value']],['last',['last_contact','Last Contact']]]);return`<tr><td class="f5">${r.name}</td><td class="tm">${r.company}</td><td>${bdg(r.channel,'b')}</td><td>${statusBdgCRM(r.status)}</td><td class="tt f5">${r.value}</td><td class="txs tm">${r.last}</td></tr>`;}).join('');
+}
+
+const ADD_FORMS={
+  lead:[{f:'name',l:'Full Name',ph:'Rajesh Nair'},{f:'company',l:'Company',ph:'FoodX Distributors'},{f:'channel',l:'Channel',ph:'D2C / Retail / B2B'},{f:'status',l:'Status',ph:'New / Warm / Hot'},{f:'value',l:'Est. Value',ph:'₹45,000'},{f:'last_contact',l:'Last Contact',ph:'Today'}],
+  order:[{f:'order_id',l:'Order ID',ph:'ORD-1042'},{f:'customer',l:'Customer',ph:'Amazon Seller'},{f:'sku',l:'SKU',ph:'Sambar Powder 200g'},{f:'platform',l:'Platform',ph:'Amazon / Zepto'},{f:'value',l:'Value',ph:'₹24,000'},{f:'status',l:'Status',ph:'Packed / In Transit'},{f:'date',l:'Date',ph:'Apr 28'}],
+  vendor:[{f:'vendor',l:'Vendor Name',ph:'Yeshwanthpur APMC'},{f:'category',l:'Category',ph:'Red Chilli'},{f:'contact',l:'Contact Info',ph:'Name +91-...'},{f:'rating',l:'Rating',ph:'4.5'},{f:'last_order',l:'Last Order',ph:'Apr 26'},{f:'status',l:'Status',ph:'Active / Reviewing'}],
+  inventory:[{f:'ingredient',l:'Ingredient Name',ph:'Red Chilli (Byadgi)'},{f:'stock_kg',l:'Stock (kg)',ph:'45'},{f:'reorder_at_kg',l:'Reorder Point (kg)',ph:'20'},{f:'status',l:'Status',ph:'OK / CRITICAL'},{f:'supplier',l:'Supplier',ph:'Yeshwanthpur APMC'},{f:'last_updated',l:'Last Updated',ph:'Today'}]
+};
+function renderAddForm(){
+  const type=($('addRecordType')||{}).value||'lead';
+  const fields=ADD_FORMS[type]||[];
+  $('addRecordForm').innerHTML=fields.map(f=>`<div><label>${f.l}</label><input id="add-${f.f}" placeholder="${f.ph}"></div>`).join('');
+}
+async function saveRecord(){
+  const type=($('addRecordType')||{}).value||'lead';
+  const fields=ADD_FORMS[type]||[];
+  const record={};
+  fields.forEach(f=>{const el=$('add-'+f.f);if(el)record[f.f]=el.value||'';});
+  const dataKey=type==='inventory'?'inventory':type+'s';
+  if(!gsData[dataKey])gsData[dataKey]=[];
+  gsData[dataKey].unshift(record);
+  renderCRMData();
+
+  const msg=$('addRecordMsg');
+  const tabName=type.charAt(0).toUpperCase()+type.slice(1)+'s';
+  const tabMap={leads:'Leads',orders:'Orders',vendors:'Vendors',inventorys:'Inventory'};
+  const sheetTab=tabMap[dataKey]||'Leads';
+
+  // Row values in the same order as ADD_FORMS fields
+  const rowValues=fields.map(f=>record[f.f]||'');
+
+  if(gsToken){
+    msg.innerHTML='<div class="al"><div class="asp"></div> Saving to Google Sheet...</div>';
+    try{
+      await gsAppendRow(sheetTab, rowValues);
+      msg.innerHTML=`<div class="aibox"><div class="aibox-t">✓ Saved to Google Sheets</div><p>Record added to the "${sheetTab}" tab in your QSR Economics sheet.</p></div>`;
+      HealBot.toast('Record saved to Google Sheets ✓');
+    }catch(e){
+      msg.innerHTML=`<div class="ae">Saved locally but Google Sheets write failed: ${e.message}</div>`;
+    }
+  }else{
+    msg.innerHTML=`<div class="aibox"><div class="aibox-t">✓ Record added locally</div><p>Saved to this session. Sign in with Google (top of CRM tab) to auto-save records to your QSR Economics sheet.</p></div>`;
+  }
+  setTimeout(()=>{msg.innerHTML='';showCrmTab(dataKey);},3000);
+}
+function initCRM(){
+  renderAddForm();
+  const sel=$('addRecordType');if(sel)sel.addEventListener('change',renderAddForm);
+  gsLoadDemo();
+}
+
+// ═══ BOOT ═══
+document.addEventListener('DOMContentLoaded',()=>{
+  renderAll();
+  HealBot.init();
+  gsLoadScripts(); // pre-load Google OAuth scripts
+});
+</script>
+</body>
+</html>
